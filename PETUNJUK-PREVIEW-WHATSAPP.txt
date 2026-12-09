@@ -1,0 +1,18 @@
+PREVIEW WHATSAPP — PENTING
+
+WhatsApp membaca Open Graph dari HTML di server dan tidak menjalankan JavaScript halaman.
+Karena itu, mengubah meta og:image hanya lewat JavaScript di browser tidak cukup.
+
+Setelah folder proyek ini di-deploy ulang ke Vercel:
+1. Bagikan link dalam format:
+   https://NAMA-PROYEK.vercel.app/api/preview
+2. Untuk link personal tamu:
+   https://NAMA-PROYEK.vercel.app/api/preview?to=Nama%20Tamu
+3. Endpoint akan mengambil ogImage terbaru dari Supabase dan menampilkan metadata untuk WhatsApp.
+4. Saat penerima membuka link, halaman akan diarahkan ke undangan utama.
+
+Jika WhatsApp masih menampilkan preview lama, uji dengan URL preview baru yang diberi parameter:
+   https://NAMA-PROYEK.vercel.app/api/preview?v=2
+
+Ganti angka v menjadi 3, 4, dan seterusnya saat menguji ulang cache.
+Foto ogImage harus berupa URL publik HTTPS yang dapat diakses tanpa login.
