@@ -46,7 +46,7 @@ module.exports = async (req, res) => {
     } catch (_) {
       image = '';
     }
-    if (!image) image = `${new URL(req.url, `https://${req.headers.host}`).origin}/assets/og-wedding.png`;
+    if (!image) image = `${new URL(req.url, `https://${req.headers.host}`).origin}/assets/og-preview-fachri-ella.jpg`;
     // Change the image URL whenever the admin saves new invitation data.
     // This helps WhatsApp avoid reusing a previously cached preview image.
     try {
