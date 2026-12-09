@@ -44,6 +44,15 @@ module.exports = async (req, res) => {
       image = '';
     }
     if (!image) image = `${new URL(req.url, `https://${req.headers.host}`).origin}/assets/og-wedding.png`;
+    // Change the image URL whenever the admin saves new invitation data.
+    // This helps WhatsApp avoid reusing a previously cached preview image.
+    try {
+      const imageUrl = new URL(image);
+      if (record?.updated_at) imageUrl.searchParams.set('v', String(record.updated_at));
+      image = imageUrl.toString();
+    } catch (_) {
+      // Keep the safe fallback URL if the configured image URL is malformed.
+    }
 
     const origin = new URL(req.url, `https://${req.headers.host}`).origin;
     const requestUrl = new URL(req.url, `https://${req.headers.host}`);

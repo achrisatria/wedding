@@ -1,18 +1,21 @@
-PREVIEW WHATSAPP — PENTING
+PREVIEW WHATSAPP — OTOMATIS DARI LINK UTAMA
 
-WhatsApp membaca Open Graph dari HTML di server dan tidak menjalankan JavaScript halaman.
-Karena itu, mengubah meta og:image hanya lewat JavaScript di browser tidak cukup.
+Perbaikan ini membuat Vercel memberikan metadata Open Graph terbaru dari Supabase
+ketika crawler WhatsApp/Facebook membaca URL root. Pengunjung biasa tetap mendapat
+halaman undangan normal.
 
-Setelah folder proyek ini di-deploy ulang ke Vercel:
-1. Bagikan link dalam format:
-   https://NAMA-PROYEK.vercel.app/api/preview
-2. Untuk link personal tamu:
-   https://NAMA-PROYEK.vercel.app/api/preview?to=Nama%20Tamu
-3. Endpoint akan mengambil ogImage terbaru dari Supabase dan menampilkan metadata untuk WhatsApp.
-4. Saat penerima membuka link, halaman akan diarahkan ke undangan utama.
+LANGKAH:
+1. Deploy ulang seluruh folder proyek ini ke Vercel.
+2. Di Admin > Semua foto > Foto preview WhatsApp, unggah foto baru.
+3. Setelah upload berhasil, WAJIB klik "Simpan semua foto".
+4. Bagikan kembali link utama biasa, misalnya:
+   https://NAMA-PROYEK.vercel.app/
+5. URL gambar preview diberi versi berdasarkan updated_at Supabase agar perubahan
+   data mengubah URL gambar dan mengurangi penggunaan cache lama.
 
-Jika WhatsApp masih menampilkan preview lama, uji dengan URL preview baru yang diberi parameter:
-   https://NAMA-PROYEK.vercel.app/api/preview?v=2
-
-Ganti angka v menjadi 3, 4, dan seterusnya saat menguji ulang cache.
-Foto ogImage harus berupa URL publik HTTPS yang dapat diakses tanpa login.
+Catatan:
+- Jangan hanya memilih file; tunggu status upload berhasil dan klik Simpan semua foto.
+- Foto harus URL publik HTTPS yang dapat dibuka tanpa login.
+- WhatsApp masih dapat menyimpan cache pesan lama. Uji kirim link baru ke chat pribadi/grup
+  baru setelah deployment; jika tetap lama, gunakan WhatsApp Sharing Debugger/Meta
+  Sharing Debugger untuk melihat metadata yang benar-benar diterima crawler.
