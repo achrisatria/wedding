@@ -750,3 +750,25 @@ img.photo-reveal.is-photo-visible{scale:1}
   img.photo-reveal,
   img.photo-reveal.is-photo-visible{scale:1;transition:none}
 }
+
+
+/* Foto konten: area kosong sampai foto asli siap, lalu tumbuh dari tengah. */
+img.photo-reveal{
+  opacity:0;
+  scale:.08;
+  filter:none;
+  transition:scale 1.05s cubic-bezier(.18,.72,.2,1), opacity .72s ease-out;
+  transform-origin:center center;
+  will-change:scale,opacity;
+}
+img.photo-reveal.is-photo-visible{
+  opacity:1;
+  scale:1;
+}
+@media(prefers-reduced-motion:reduce){
+  img.photo-reveal,
+  img.photo-reveal.is-photo-visible{
+    scale:1;
+    transition:none;
+  }
+}

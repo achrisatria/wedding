@@ -92,8 +92,8 @@
     return element;
   };
 
-  // Efek foto dibuat sangat singkat agar tidak menunda foto terlihat.
-  // Background tidak ikut diproses.
+  // Foto sengaja tetap kosong sampai file foto sebenarnya selesai dimuat.
+  // Setelah siap, foto tumbuh dari tengah; tidak pernah menampilkan SVG placeholder.
   const preparePhotoReveal = (image) => {
     if (!image || image.dataset.photoRevealReady === 'true') return;
     image.classList.add('photo-reveal');
@@ -103,6 +103,10 @@
       image.classList.add('is-photo-visible');
     };
     image.addEventListener('load', reveal, { once: true });
+    image.addEventListener('error', () => {
+      image.classList.remove('is-photo-visible');
+      console.warn('Foto gagal dimuat:', image.currentSrc || image.src);
+    }, { once: true });
     if (image.complete && image.naturalWidth > 0) reveal();
   };
 
