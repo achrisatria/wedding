@@ -507,6 +507,21 @@
     ['rsvp-section','.rsvp-section.section'],
     ['closing','.closing.section']
   ];
+  // Background section dimuat saat mendekati layar agar tidak berebut bandwidth
+  // dengan foto utama. Tampilan dan pengaturan background tetap sama.
+  const pendingSectionBackgrounds = new Map();
+  const sectionBackgroundObserver = 'IntersectionObserver' in window
+    ? new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const load = pendingSectionBackgrounds.get(entry.target);
+          if (load) load();
+          pendingSectionBackgrounds.delete(entry.target);
+          observer.unobserve(entry.target);
+        });
+      }, { rootMargin: '350px 0px', threshold: 0 })
+    : null;
+
   sectionBackgroundTargets.forEach(([key,selector])=>{
     const section=document.querySelector(selector);
     if(!section)return;
@@ -540,34 +555,43 @@
       image.style.transform=`scale(${zoom/100})`;
       return;
     }
-    // Do not leave the old image visible while the new one is downloading.
-    layer.replaceChildren();
-    const nextImage=new Image();
-    nextImage.alt='';
-    nextImage.decoding='async';
-    nextImage.fetchPriority='high';
-    nextImage.style.opacity=String(opacity/100);
-    nextImage.style.objectPosition=`${position} center`;
-    nextImage.style.transform=`scale(${zoom/100})`;
-    nextImage.dataset.sourceUrl=url;
-    nextImage.onload=()=>{
-      layer.replaceChildren(nextImage);
-      layer.style.backgroundColor='transparent';
-    };
-    nextImage.onerror=()=>{
+    const loadBackground = () => {
+      // Do not leave the old image visible while the new one is downloading.
       layer.replaceChildren();
-      layer.style.backgroundColor='transparent';
-      console.error(`Gagal memuat background bagian ${key}:`,url);
+      const nextImage=new Image();
+      nextImage.alt='';
+      nextImage.decoding='async';
+      nextImage.fetchPriority='low';
+      nextImage.style.opacity=String(opacity/100);
+      nextImage.style.objectPosition=`${position} center`;
+      nextImage.style.transform=`scale(${zoom/100})`;
+      nextImage.dataset.sourceUrl=url;
+      nextImage.onload=()=>{
+        layer.replaceChildren(nextImage);
+        layer.style.backgroundColor='transparent';
+      };
+      nextImage.onerror=()=>{
+        layer.replaceChildren();
+        layer.style.backgroundColor='transparent';
+        console.error(`Gagal memuat background bagian ${key}:`,url);
+      };
+      nextImage.src=url;
     };
-    nextImage.src=url;
+    if (sectionBackgroundObserver) {
+      pendingSectionBackgrounds.set(section, loadBackground);
+      sectionBackgroundObserver.observe(section);
+    } else {
+      loadBackground();
+    }
   });
 
   const setPhoto = (selector, url) => {
     const img = document.querySelector(selector);
     if (img && url) {
       preparePhotoReveal(img);
-      img.loading = 'eager';
-      img.fetchPriority = 'high';
+      const isPrimaryPhoto = selector === '#couplePhoto';
+      img.loading = isPrimaryPhoto ? 'eager' : 'lazy';
+      img.fetchPriority = isPrimaryPhoto ? 'high' : 'low';
       img.decoding = 'async';
       img.src = url;
     }
