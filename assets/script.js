@@ -719,4 +719,12 @@
   updateCountdown();
   if (hasExactEventTime) window.setInterval(updateCountdown, 1000);
 
+  // Reveal only after Supabase data has been fetched and all invitation content is rendered.
+  const openingScreen = $('opening');
+  if (openingScreen) {
+    openingScreen.setAttribute('aria-busy', 'false');
+    openingScreen.classList.remove('is-loading');
+    openingScreen.classList.add('data-ready');
+  }
+
 })();

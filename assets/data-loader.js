@@ -34,9 +34,17 @@
   function showLoadError(message) {
     console.error('Undangan gagal dimuat dari Supabase:', message);
     const opening = document.getElementById('opening');
+    const errorPanel = document.getElementById('openingLoadError');
     if (opening) {
-      const note = opening.querySelector('.opening-note');
-      if (note) note.textContent = 'Data undangan belum dapat dimuat. Periksa koneksi internet lalu muat ulang halaman.';
+      opening.classList.remove('is-loading', 'data-ready');
+      opening.classList.add('load-failed');
+      opening.setAttribute('aria-busy', 'false');
+    }
+    if (errorPanel) errorPanel.hidden = false;
+    const retry = document.getElementById('retryInvitationLoad');
+    if (retry && !retry.dataset.bound) {
+      retry.dataset.bound = 'true';
+      retry.addEventListener('click', () => window.location.reload());
     }
   }
 

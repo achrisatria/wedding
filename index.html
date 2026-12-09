@@ -28,7 +28,7 @@
 </head>
 <body>
 <audio id="music" loop preload="none"><source src="assets/music.mp3" type="audio/mpeg"></audio>
-<div class="opening" id="opening">
+<div class="opening is-loading" id="opening" aria-busy="true">
   <div class="opening-photo"></div><div class="opening-shade"></div>
   <div class="opening-content">
     <div class="smallcaps" id="openingTitle">THE WEDDING ANNOUNCEMENT</div><div class="ornament">✦</div>
@@ -37,6 +37,11 @@
     <div class="to-label">Kepada Yth.</div><div class="guest-name" id="guestName">Bapak/Ibu/Saudara/i</div>
     <button class="open-button" id="openButton">Buka Undangan <span>↗</span></button>
     <p class="opening-note">Dengan penuh rasa syukur, kami berbagi kabar bahagia.</p>
+  </div>
+  <div class="opening-load-error" id="openingLoadError" role="alert" hidden>
+    <span class="loading-error-mark">✦</span>
+    <p>Undangan belum dapat dimuat.</p>
+    <button type="button" id="retryInvitationLoad">Coba lagi</button>
   </div>
 </div>
 <header class="navigation"><a class="monogram" href="#home" id="monogram">N<span>&</span>N</a><button id="musicButton" class="music-button">♫ <span>Musik</span></button></header>
