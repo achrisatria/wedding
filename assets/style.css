@@ -737,3 +737,25 @@ html,body{background:#f7f4ed}
   .opening.data-ready .opening-content,.opening-load-error{animation:none}
   .opening.data-ready .opening-photo,.opening.data-ready .opening-shade{transition:none}
 }
+
+
+/* Consistent photo reveal: each image grows softly from its center when it loads
+   and enters the viewport. The individual scale property preserves admin zoom transforms. */
+img.photo-reveal{
+  scale:.88;
+  filter:blur(8px);
+  transition:scale .85s cubic-bezier(.2,.78,.18,1),filter .85s ease;
+  will-change:scale,filter;
+}
+img.photo-reveal.is-photo-visible{
+  scale:1;
+  filter:blur(0);
+}
+@media(prefers-reduced-motion:reduce){
+  img.photo-reveal,
+  img.photo-reveal.is-photo-visible{
+    scale:1;
+    filter:none;
+    transition:none;
+  }
+}

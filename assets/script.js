@@ -92,6 +92,44 @@
     return element;
   };
 
+  // One consistent center-grow reveal for every invitation photo.
+  const photoRevealObserver = 'IntersectionObserver' in window
+    ? new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && entry.target.dataset.photoLoaded === 'true') {
+            entry.target.classList.add('is-photo-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' })
+    : null;
+
+  const preparePhotoReveal = (image) => {
+    if (!image || image.dataset.photoRevealReady === 'true') return;
+    image.classList.add('photo-reveal');
+    image.dataset.photoRevealReady = 'true';
+
+    const markLoaded = () => {
+      if (!image.naturalWidth) return;
+      image.dataset.photoLoaded = 'true';
+      if (photoRevealObserver) {
+        photoRevealObserver.observe(image);
+      } else {
+        requestAnimationFrame(() => image.classList.add('is-photo-visible'));
+      }
+    };
+
+    image.addEventListener('load', markLoaded, { once: true });
+    if (image.complete && image.naturalWidth > 0) markLoaded();
+  };
+
+  const prepareAllPhotos = (root = document) => {
+    root.querySelectorAll('img').forEach(preparePhotoReveal);
+  };
+
+  // Prepare existing template photos; dynamically inserted photos use the same helper.
+  prepareAllPhotos();
+
   // IDENTITAS DAN TEKS UNDANGAN
 
   setText(
@@ -410,12 +448,13 @@
     let coverImage = coverLayer.querySelector('img.cover-background-image');
     if (!coverImage) {
       coverImage = document.createElement('img');
-      coverImage.className = 'cover-background-image';
+      coverImage.className = 'cover-background-image photo-reveal';
       coverImage.alt = '';
       coverImage.setAttribute('aria-hidden', 'true');
       coverLayer.replaceChildren(coverImage);
     }
 
+    preparePhotoReveal(coverImage);
     const rawOpacity = Number(data.coverPhotoOpacity ?? 100);
     const coverOpacity = Number.isFinite(rawOpacity) ? Math.max(0, Math.min(100, rawOpacity)) : 100;
     const coverPosition = ['left','center','right'].includes(data.coverPhotoPosition)
@@ -508,6 +547,7 @@
     layer.replaceChildren();
     const nextImage=new Image();
     nextImage.alt='';
+    preparePhotoReveal(nextImage);
     nextImage.decoding='async';
     nextImage.fetchPriority='high';
     nextImage.style.opacity=String(opacity/100);
@@ -528,7 +568,10 @@
 
   const setPhoto = (selector, url) => {
     const img = document.querySelector(selector);
-    if (img && url) img.src = url;
+    if (img && url) {
+      preparePhotoReveal(img);
+      img.src = url;
+    }
   };
   setPhoto('#couplePhoto', couplePhotoUrl);
   setPhoto('#bridePhoto', bridePhotoUrl);
@@ -559,8 +602,9 @@
       const figure = document.createElement('figure');
       if (index === 0) figure.className = 'gallery-large';
       const image = document.createElement('img');
-      image.src = url;
       image.alt = `Foto galeri ${index + 1}`;
+      preparePhotoReveal(image);
+      image.src = url;
       figure.append(image);
       galleryRoot.append(figure);
     });
