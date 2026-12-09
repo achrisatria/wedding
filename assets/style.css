@@ -739,23 +739,14 @@ html,body{background:#f7f4ed}
 }
 
 
-/* Consistent photo reveal: each image grows softly from its center when it loads
-   and enters the viewport. The individual scale property preserves admin zoom transforms. */
+/* Foto tampil segera setelah file selesai dimuat; animasi hanya sentuhan ringan. */
 img.photo-reveal{
-  scale:.94;
-  filter:blur(3px);
-  transition:scale .42s cubic-bezier(.2,.78,.18,1),filter .42s ease;
-  will-change:scale,filter;
+  scale:.99;
+  transition:scale .16s ease-out;
+  will-change:scale;
 }
-img.photo-reveal.is-photo-visible{
-  scale:1;
-  filter:blur(0);
-}
+img.photo-reveal.is-photo-visible{scale:1}
 @media(prefers-reduced-motion:reduce){
   img.photo-reveal,
-  img.photo-reveal.is-photo-visible{
-    scale:1;
-    filter:none;
-    transition:none;
-  }
+  img.photo-reveal.is-photo-visible{scale:1;transition:none}
 }

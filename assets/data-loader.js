@@ -100,6 +100,24 @@
     const invitationData = await invitationDataPromise;
     window.INVITATION = { ...localConfig, ...invitationData };
 
+    // Mulai unduh foto utama dan galeri seketika setelah URL dari Supabase
+    // diketahui, paralel dengan pemuatan script tampilan.
+    const photoUrls = [
+      invitationData.couplePhoto,
+      invitationData.bridePhoto,
+      invitationData.groomPhoto,
+      ...(Array.isArray(invitationData.galleryImages) ? invitationData.galleryImages.slice(0, 3) : [])
+    ].filter((url) => typeof url === 'string' && /^https?:\/\//i.test(url.trim()));
+
+    window.__invitationPhotoPreloads = photoUrls.map((url, index) => {
+      const image = new Image();
+      image.decoding = 'async';
+      image.fetchPriority = index === 0 ? 'high' : 'auto';
+      image.loading = 'eager';
+      image.src = url.trim();
+      return image;
+    });
+
     // Konten undangan bisa dirender segera setelah data utama tersedia.
     await loadScript('assets/script.js');
 
