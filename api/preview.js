@@ -82,6 +82,9 @@ module.exports = async (req, res) => {
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:image" content="${esc(image)}">
 <meta property="og:image:secure_url" content="${esc(image)}">
+<meta property="og:image:type" content="image/jpeg">
+${Number(data.ogImageWidth)>0?`<meta property="og:image:width" content="${Math.round(Number(data.ogImageWidth))}">`:''}
+${Number(data.ogImageHeight)>0?`<meta property="og:image:height" content="${Math.round(Number(data.ogImageHeight))}">`:''}
 <meta property="og:image:alt" content="Foto undangan ${esc(groom)} dan ${esc(bride)}">
 <meta property="og:url" content="${esc(canonicalUrl)}">
 <meta name="twitter:card" content="summary_large_image">

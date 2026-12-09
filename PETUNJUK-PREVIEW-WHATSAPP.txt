@@ -1,40 +1,34 @@
-PREVIEW WHATSAPP OTOMATIS — LINK UTAMA TETAP
+PREVIEW WHATSAPP + LINE — LINK UTAMA TETAP
 
-Target: setiap crawler WhatsApp yang MEMBUAT CRAWL baru ke link utama akan menerima
-metadata Open Graph dari data terbaru di Supabase. Pengunjung biasa tetap membuka
-halaman undangan normal.
-
-LINK YANG TETAP DIBAGIKAN:
+Link yang dibagikan tetap:
 https://wedding-invitation-f-e.vercel.app/
 
-PENERAPAN:
-1. Deploy ulang isi folder proyek ini ke Vercel.
-2. Pastikan Root Directory Vercel menunjuk ke folder yang berisi:
-   index.html, vercel.json, config.js, dan folder api/.
-3. Di Admin > Semua foto > Foto preview WhatsApp:
-   - pilih/unggah foto;
-   - tunggu sampai upload selesai;
-   - klik "Simpan semua foto".
-4. Bagikan link utama di atas. Tidak perlu menambahkan /api/preview atau parameter versi.
+Perbaikan dalam versi ini:
+- Crawler WhatsApp/Meta dan LINE (Linespider) diarahkan oleh Vercel ke api/preview.
+- Foto preview ogImage diunggah sebagai JPEG, bukan WebP.
+- JPEG dioptimalkan maksimal sekitar 540 KB agar lebih aman untuk preview WhatsApp.
+- Ukuran gambar aktual disimpan bersama data foto dan ditambahkan ke metadata.
+- API membaca ogImage terbaru dari Supabase dan memberi versi URL berdasarkan updated_at.
+- Pengunjung biasa tetap membuka index.html; URL tidak berubah.
 
-CARA KERJA:
-- vercel.json mendeteksi User-Agent crawler WhatsApp/Meta dan meneruskan permintaan
-  root ke api/preview tanpa mengubah URL yang dilihat pengirim.
-- Pengunjung biasa tidak terpengaruh dan tetap menerima index.html.
-- api/preview membaca ogImage terbaru dari invitation_settings di Supabase.
-- URL og:image diberi versi dari updated_at agar foto yang berubah memiliki URL gambar
-  yang berbeda.
-- Respons preview memakai no-store dan Vary: User-Agent.
+LANGKAH WAJIB SETELAH DEPLOY:
+1. Deploy ulang seluruh isi folder ini ke Vercel.
+2. Pastikan Root Directory adalah folder yang berisi index.html, vercel.json, dan api/.
+3. Buka Admin > Semua foto > Foto preview WhatsApp.
+4. Unggah ulang foto preview (wajib, agar file WebP lama diganti JPEG).
+5. Tunggu upload berhasil, lalu klik Simpan semua foto.
+6. Bagikan link utama yang sama:
+   https://wedding-invitation-f-e.vercel.app/
 
-PENTING TENTANG CACHE WHATSAPP:
-Website dapat memberikan metadata terbaru setiap kali crawler meminta ulang halaman.
-Namun WhatsApp dapat menyimpan preview lama untuk URL yang persis sama dan tidak
-menyediakan kendali dari website untuk memaksa setiap pengiriman selalu melakukan
-crawl ulang. Karena itu, hasil terbaru berlaku saat WhatsApp melakukan crawl baru;
-cache preview lama di sisi WhatsApp tidak dapat dijamin langsung terhapus.
+PENGECEKAN:
+- URL foto preview dari Supabase harus terbuka langsung tanpa login.
+- Tipe file harus image/jpeg.
+- Ukuran file idealnya di bawah 540 KB.
+- Tes metadata endpoint /api/preview di browser.
+- Untuk LINE, Linespider sekarang ikut diarahkan ke metadata dinamis.
 
-PENGUJIAN:
-- Buka /api/preview di browser untuk memeriksa bahwa endpoint aktif dan mengarahkan
-  pengunjung ke undangan.
-- Untuk memeriksa routing crawler, pengujian harus memakai User-Agent WhatsApp/Meta.
-- Pastikan deployment yang aktif memakai file vercel.json dan api/preview.js dari ZIP ini.
+CATATAN CACHE:
+LINE dan WhatsApp dapat menyimpan preview lama untuk URL yang sama.
+Server sudah memberikan metadata terbaru ketika crawler melakukan permintaan baru,
+tetapi tidak ada cara dari website untuk memaksa aplikasi menghapus cache lama secara
+langsung. Pengiriman lama tidak otomatis berubah.

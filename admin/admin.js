@@ -142,26 +142,50 @@
     if(!file||!file.type.startsWith('image/'))return file;
     try{
       const bitmap=await createImageBitmap(file);
-      const maxSide=kind==='coverPhoto'||kind.startsWith('section-bg-')?1600:
+      const isOgImage=kind==='ogImage';
+      const maxSide=isOgImage?1200:
+        kind==='coverPhoto'||kind.startsWith('section-bg-')?1600:
         kind==='couplePhoto'?1400:kind==='gallery'?1200:1100;
       const scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
       const width=Math.max(1,Math.round(bitmap.width*scale));
       const height=Math.max(1,Math.round(bitmap.height*scale));
       const canvas=document.createElement('canvas');
       canvas.width=width;canvas.height=height;
-      const context=canvas.getContext('2d',{alpha:false});
+      const context=canvas.getContext('2d',{alpha:!isOgImage});
+      if(isOgImage){
+        // Social crawlers have the broadest compatibility with JPEG.
+        context.fillStyle='#ffffff';
+        context.fillRect(0,0,width,height);
+      }
       context.drawImage(bitmap,0,0,width,height);
       bitmap.close?.();
+
+      if(isOgImage){
+        // Keep WhatsApp's preview image comfortably below its ~600 KB guidance.
+        let blob=null;
+        for(const quality of [0.84,0.78,0.72,0.66,0.60,0.54]){
+          blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
+          if(blob && blob.size<=540*1024)break;
+        }
+        if(!blob)throw new Error('Browser tidak dapat membuat JPEG preview.');
+        window.__ogImageDimensions={width,height};
+        return new File([blob],file.name.replace(/\.[^.]+$/,'')+'.jpg',{
+          type:'image/jpeg',lastModified:Date.now()
+        });
+      }
+
       const quality=kind==='gallery'?0.76:0.80;
       const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',quality));
       if(!blob)return file;
-      // Pakai hasil WebP bila ukurannya lebih kecil; jika tidak, pertahankan file asli.
       if(blob.size>=file.size)return file;
       return new File([blob],file.name.replace(/\.[^.]+$/,'')+'.webp',{
         type:'image/webp',lastModified:Date.now()
       });
     }catch(error){
       console.warn('Optimasi foto dilewati, file asli akan diunggah:',error);
+      if(kind==='ogImage'){
+        throw new Error('Foto preview harus dapat dikonversi ke JPEG. Coba gunakan JPG atau PNG.');
+      }
       return file;
     }
   }
@@ -196,6 +220,8 @@
         <small>Atur opacity, posisi, dan zoom. Semua pengaturan hanya memengaruhi background halaman pembuka.</small>
       </div>`:''}</div></article>`).join('');
     $('photoFields').querySelectorAll('[data-photo]').forEach(input=>input.onchange=async()=>{try{const key=input.dataset.photo;const url=await upload(input.files[0],key);set('url-'+key,url);$('preview-'+key).innerHTML=`<img src="${esc(url)}" alt="Preview">`;status('photoStatus','Upload berhasil. Klik Simpan semua foto untuk menerapkan.');}catch(e){status('photoStatus',e.message,true);}});
+    const ogUrlInput=$('url-ogImage');
+    if(ogUrlInput)ogUrlInput.addEventListener('input',()=>{window.__ogImageDimensions=null;});
     const opacity=$('coverPhotoOpacity');
     const opacityValue=$('coverPhotoOpacityValue');
     if(opacity&&opacityValue)opacity.oninput=()=>{
@@ -217,6 +243,10 @@
     patch.coverPhotoOpacity=Number($('coverPhotoOpacity')?.value??100);
     patch.coverPhotoPosition=$('coverPhotoPosition')?.value||'center';
     patch.coverPhotoZoom=Number($('coverPhotoZoom')?.value??100);
+    if(window.__ogImageDimensions){
+      patch.ogImageWidth=window.__ogImageDimensions.width;
+      patch.ogImageHeight=window.__ogImageDimensions.height;
+    }
     savePatch(patch,'photoStatus');
   };
   function sectionBgSettings(sectionKey){
