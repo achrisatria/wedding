@@ -48,35 +48,63 @@
     }
   }
 
+  async function fetchInvitationData(localConfig) {
+    const endpoint = new URL(
+      `${String(localConfig.supabaseUrl).replace(/\/$/, '')}/rest/v1/invitation_settings`
+    );
+    endpoint.searchParams.set('select', 'data');
+    endpoint.searchParams.set('invitation_id', `eq.${localConfig.invitationId}`);
+    endpoint.searchParams.set('limit', '1');
+
+    const response = await fetch(endpoint.toString(), {
+      method: 'GET',
+      headers: {
+        apikey: localConfig.supabaseAnonKey,
+        Authorization: `Bearer ${localConfig.supabaseAnonKey}`,
+        Accept: 'application/json'
+      },
+      cache: 'no-store',
+      priority: 'high'
+    });
+    if (!response.ok) {
+      const detail = await response.text().catch(() => '');
+      throw new Error(`Supabase HTTP ${response.status}${detail ? `: ${detail.slice(0, 180)}` : ''}`);
+    }
+    const rows = await response.json();
+    const row = Array.isArray(rows) ? rows[0] : null;
+    if (!row?.data || typeof row.data !== 'object' || Array.isArray(row.data)) {
+      throw new Error('Data undangan tidak ditemukan di Supabase.');
+    }
+    return row.data;
+  }
+
   async function loadInvitationData() {
     const localConfig = window.INVITATION && typeof window.INVITATION === 'object'
       ? window.INVITATION : {};
 
-    if (!window.supabase?.createClient ||
-        !localConfig.supabaseUrl || !localConfig.supabaseAnonKey ||
+    if (!localConfig.supabaseUrl || !localConfig.supabaseAnonKey ||
         !localConfig.invitationId) {
       throw new Error('Konfigurasi Supabase belum lengkap.');
     }
 
-    const client = window.getInvitationSupabaseClient();
-    const { data, error } = await client
-      .from('invitation_settings')
-      .select('data')
-      .eq('invitation_id', localConfig.invitationId)
-      .limit(1)
-      .maybeSingle();
+    // Ambil data langsung melalui REST Supabase, sambil mengunduh SDK
+    // untuk fitur buku tamu. Halaman utama tidak perlu menunggu SDK.
+    const sdkPromise = loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2') 
+      .then(() => true)
+      .catch((error) => {
+        console.error('SDK Supabase untuk buku tamu gagal dimuat:', error);
+        return false;
+      });
+    const invitationDataPromise = fetchInvitationData(localConfig);
 
-    if (error) throw error;
-    if (!data?.data || typeof data.data !== 'object' || Array.isArray(data.data)) {
-      throw new Error('Data undangan tidak ditemukan di Supabase.');
-    }
+    const invitationData = await invitationDataPromise;
+    window.INVITATION = { ...localConfig, ...invitationData };
 
-    // Data personal dari Supabase menjadi sumber utama; config lokal hanya untuk
-    // kredensial koneksi dan nilai default non-personal yang belum disimpan.
-    window.INVITATION = { ...localConfig, ...data.data };
-
+    // Konten undangan bisa dirender segera setelah data utama tersedia.
     await loadScript('assets/script.js');
-    await loadScript('assets/guestbook.js');
+
+    // Fitur RSVP/buku tamu tetap memakai SDK resmi setelah selesai dimuat.
+    if (await sdkPromise) await loadScript('assets/guestbook.js');
   }
 
   loadInvitationData().catch((error) => showLoadError(error?.message || String(error)));
