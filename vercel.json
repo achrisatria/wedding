@@ -2,7 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "routes": [
     {
-      "src": "/",
+      "src": "^/$",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
       "has": [
         {
           "type": "header",

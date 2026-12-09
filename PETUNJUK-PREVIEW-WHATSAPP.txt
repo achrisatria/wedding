@@ -1,21 +1,40 @@
-PREVIEW WHATSAPP — OTOMATIS DARI LINK UTAMA
+PREVIEW WHATSAPP OTOMATIS — LINK UTAMA TETAP
 
-Perbaikan ini membuat Vercel memberikan metadata Open Graph terbaru dari Supabase
-ketika crawler WhatsApp/Facebook membaca URL root. Pengunjung biasa tetap mendapat
+Target: setiap crawler WhatsApp yang MEMBUAT CRAWL baru ke link utama akan menerima
+metadata Open Graph dari data terbaru di Supabase. Pengunjung biasa tetap membuka
 halaman undangan normal.
 
-LANGKAH:
-1. Deploy ulang seluruh folder proyek ini ke Vercel.
-2. Di Admin > Semua foto > Foto preview WhatsApp, unggah foto baru.
-3. Setelah upload berhasil, WAJIB klik "Simpan semua foto".
-4. Bagikan kembali link utama biasa, misalnya:
-   https://NAMA-PROYEK.vercel.app/
-5. URL gambar preview diberi versi berdasarkan updated_at Supabase agar perubahan
-   data mengubah URL gambar dan mengurangi penggunaan cache lama.
+LINK YANG TETAP DIBAGIKAN:
+https://wedding-invitation-f-e.vercel.app/
 
-Catatan:
-- Jangan hanya memilih file; tunggu status upload berhasil dan klik Simpan semua foto.
-- Foto harus URL publik HTTPS yang dapat dibuka tanpa login.
-- WhatsApp masih dapat menyimpan cache pesan lama. Uji kirim link baru ke chat pribadi/grup
-  baru setelah deployment; jika tetap lama, gunakan WhatsApp Sharing Debugger/Meta
-  Sharing Debugger untuk melihat metadata yang benar-benar diterima crawler.
+PENERAPAN:
+1. Deploy ulang isi folder proyek ini ke Vercel.
+2. Pastikan Root Directory Vercel menunjuk ke folder yang berisi:
+   index.html, vercel.json, config.js, dan folder api/.
+3. Di Admin > Semua foto > Foto preview WhatsApp:
+   - pilih/unggah foto;
+   - tunggu sampai upload selesai;
+   - klik "Simpan semua foto".
+4. Bagikan link utama di atas. Tidak perlu menambahkan /api/preview atau parameter versi.
+
+CARA KERJA:
+- vercel.json mendeteksi User-Agent crawler WhatsApp/Meta dan meneruskan permintaan
+  root ke api/preview tanpa mengubah URL yang dilihat pengirim.
+- Pengunjung biasa tidak terpengaruh dan tetap menerima index.html.
+- api/preview membaca ogImage terbaru dari invitation_settings di Supabase.
+- URL og:image diberi versi dari updated_at agar foto yang berubah memiliki URL gambar
+  yang berbeda.
+- Respons preview memakai no-store dan Vary: User-Agent.
+
+PENTING TENTANG CACHE WHATSAPP:
+Website dapat memberikan metadata terbaru setiap kali crawler meminta ulang halaman.
+Namun WhatsApp dapat menyimpan preview lama untuk URL yang persis sama dan tidak
+menyediakan kendali dari website untuk memaksa setiap pengiriman selalu melakukan
+crawl ulang. Karena itu, hasil terbaru berlaku saat WhatsApp melakukan crawl baru;
+cache preview lama di sisi WhatsApp tidak dapat dijamin langsung terhapus.
+
+PENGUJIAN:
+- Buka /api/preview di browser untuk memeriksa bahwa endpoint aktif dan mengarahkan
+  pengunjung ke undangan.
+- Untuk memeriksa routing crawler, pengujian harus memakai User-Agent WhatsApp/Meta.
+- Pastikan deployment yang aktif memakai file vercel.json dan api/preview.js dari ZIP ini.

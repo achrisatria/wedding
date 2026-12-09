@@ -19,10 +19,13 @@ module.exports = async (req, res) => {
     endpoint.searchParams.set('limit', '1');
 
     const response = await fetch(endpoint.toString(), {
+      method: 'GET',
+      cache: 'no-store',
       headers: {
         apikey: SUPABASE_ANON_KEY,
         Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        Accept: 'application/json'
+        Accept: 'application/json',
+        'Cache-Control': 'no-cache'
       }
     });
     if (!response.ok) throw new Error(`Supabase returned ${response.status}`);
@@ -58,12 +61,16 @@ module.exports = async (req, res) => {
     const requestUrl = new URL(req.url, `https://${req.headers.host}`);
     const guest = requestUrl.searchParams.get('to') || '';
     const destination = `${origin}/${guest ? `?to=${encodeURIComponent(guest)}` : ''}`;
-    const previewUrl = `${origin}${req.url}`;
+    // Canonical URL remains the ordinary invitation link, not /api/preview.
+    const canonicalUrl = `${origin}/${guest ? `?to=${encodeURIComponent(guest)}` : ''}`;
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0');
+    res.setHeader('Cache-Control', 'private, no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0');
+    res.setHeader('CDN-Cache-Control', 'no-store');
+    res.setHeader('Vary', 'User-Agent');
     res.setHeader('Pragma', 'no-cache');
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Invitation-Preview', 'dynamic-supabase');
     res.statusCode = 200;
     res.end(`<!doctype html>
 <html lang="id"><head><meta charset="utf-8">
@@ -76,7 +83,7 @@ module.exports = async (req, res) => {
 <meta property="og:image" content="${esc(image)}">
 <meta property="og:image:secure_url" content="${esc(image)}">
 <meta property="og:image:alt" content="Foto undangan ${esc(groom)} dan ${esc(bride)}">
-<meta property="og:url" content="${esc(previewUrl)}">
+<meta property="og:url" content="${esc(canonicalUrl)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
