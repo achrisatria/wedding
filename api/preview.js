@@ -1,6 +1,6 @@
 // Server-rendered Open Graph response for social crawlers.
 // Vercel routes social bots here while regular visitors receive index.html.
-const PREVIEW_FILE = '/assets/og-preview-fachri-ella.jpg?v=fachri-ella-20261210';
+const PREVIEW_FILE = '/assets/og-preview-fachri-ella.jpg?v=fachri-ella-preview-20261210-3';
 
 function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, (char) => ({

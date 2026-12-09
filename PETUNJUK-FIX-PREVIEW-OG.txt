@@ -1,0 +1,28 @@
+PERBAIKAN PREVIEW LINK — FACHRI & ELLA
+
+LINK YANG TETAP DIBAGIKAN:
+https://wedding-invitation-f-e.vercel.app/
+
+SUMBER FOTO PREVIEW:
+assets/og-preview-fachri-ella.jpg
+
+URL GAMBAR YANG DIGUNAKAN SERAGAM:
+https://wedding-invitation-f-e.vercel.app/assets/og-preview-fachri-ella.jpg?v=fachri-ella-preview-20261210-3
+
+PERBAIKAN KODE:
+1. assets/script.js tidak lagi menimpa og:image/twitter:image menggunakan nilai ogImage lama dari Supabase.
+2. index.html menjadi sumber metadata sosial utama untuk semua crawler.
+3. api/preview.js memakai URL gambar versi yang sama.
+4. vercel.json tidak lagi memakai pengalihan User-Agent. Semua crawler membaca HTML awal yang sama.
+5. Foto preview sosial ditetapkan ke artwork Fachri & Ella yang diberikan. Mengubah kolom ogImage lama di Supabase tidak akan menimpa metadata ini.
+
+CARA DEPLOY:
+1. Ekstrak ZIP.
+2. Unggah ISI folder wedding-main ke root proyek Vercel/GitHub sehingga index.html, vercel.json, config.js, api/, dan assets/ berada di root yang sama.
+3. Pastikan deployment terbaru berstatus Production.
+4. Buka URL gambar di atas dan pastikan artwork Fachri & Ella tampil.
+5. Buka view-source:https://wedding-invitation-f-e.vercel.app/ dan pastikan og:image memakai URL versi -3 di atas.
+6. Bagikan link utama yang sama.
+
+CATATAN:
+Kode ini memastikan server mengirim URL gambar yang konsisten. Cache lama yang sudah disimpan WhatsApp/LINE tetap dikelola oleh masing-masing platform dan tidak dapat dihapus paksa oleh website.

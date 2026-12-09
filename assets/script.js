@@ -51,19 +51,10 @@
     }
   };
 
+  // Social preview (Open Graph/Twitter) is intentionally fixed in index.html.
+  // Do not overwrite og:image from Supabase here: older ogImage values in the
+  // database could silently replace the current preview artwork after page load.
   setMeta('meta[name="description"]', 'content', pageDescription);
-  setMeta('meta[property="og:title"]', 'content', pageTitle);
-  setMeta('meta[property="og:description"]', 'content', pageDescription);
-  setMeta('meta[name="twitter:title"]', 'content', pageTitle);
-  setMeta('meta[name="twitter:description"]', 'content', pageDescription);
-  const socialImage = clean(data.ogImage) || 'assets/og-wedding.png';
-  try {
-    const absoluteSocialImage = new URL(socialImage, window.location.href).href;
-    setMeta('meta[property="og:image"]', 'content', absoluteSocialImage);
-    setMeta('meta[name="twitter:image"]', 'content', absoluteSocialImage);
-  } catch (_) {
-    console.warn('URL gambar preview sosial tidak valid.');
-  }
 
   const initials = (name) =>
     Array.from(clean(name))[0]?.toLocaleUpperCase('id-ID') || 'N';
