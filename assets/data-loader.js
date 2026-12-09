@@ -112,7 +112,7 @@
     window.__invitationPhotoPreloads = photoUrls.map((url, index) => {
       const image = new Image();
       image.decoding = 'async';
-      image.fetchPriority = index === 0 ? 'high' : 'auto';
+      image.fetchPriority = (index === 0 || index >= 3) ? 'high' : 'low';
       image.loading = 'eager';
       image.src = url.trim();
       return image;

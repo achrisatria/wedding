@@ -616,7 +616,7 @@
       image.alt = `Foto galeri ${index + 1}`;
       preparePhotoReveal(image);
       image.loading = 'eager';
-      image.fetchPriority = index === 0 ? 'high' : 'auto';
+      image.fetchPriority = 'high';
       image.decoding = 'async';
       image.src = url;
       figure.append(image);
