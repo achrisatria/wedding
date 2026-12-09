@@ -56,16 +56,30 @@
     endpoint.searchParams.set('invitation_id', `eq.${localConfig.invitationId}`);
     endpoint.searchParams.set('limit', '1');
 
-    const response = await fetch(endpoint.toString(), {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 20000);
+    let response;
+    try {
+      response = await fetch(endpoint.toString(), {
       method: 'GET',
+      signal: controller.signal,
       headers: {
+        // Supabase publishable keys are API keys, not JWTs.
+        // Send them only through apikey; do not put them in Authorization.
         apikey: localConfig.supabaseAnonKey,
-        Authorization: `Bearer ${localConfig.supabaseAnonKey}`,
         Accept: 'application/json'
       },
       cache: 'no-store',
       priority: 'high'
-    });
+      });
+    } catch (error) {
+      if (error?.name === 'AbortError') {
+        throw new Error('Koneksi ke Supabase terlalu lama. Periksa internet lalu coba lagi.');
+      }
+      throw error;
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
     if (!response.ok) {
       const detail = await response.text().catch(() => '');
       throw new Error(`Supabase HTTP ${response.status}${detail ? `: ${detail.slice(0, 180)}` : ''}`);
@@ -98,7 +112,15 @@
     const invitationDataPromise = fetchInvitationData(localConfig);
 
     const invitationData = await invitationDataPromise;
-    window.INVITATION = { ...localConfig, ...invitationData };
+    // Invitation content comes from Supabase, but connection identity must
+    // always remain the trusted local configuration.
+    window.INVITATION = {
+      ...localConfig,
+      ...invitationData,
+      supabaseUrl: localConfig.supabaseUrl,
+      supabaseAnonKey: localConfig.supabaseAnonKey,
+      invitationId: localConfig.invitationId
+    };
 
     // Mulai unduh foto utama dan galeri seketika setelah URL dari Supabase
     // diketahui, paralel dengan pemuatan script tampilan.

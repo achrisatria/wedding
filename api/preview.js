@@ -1,6 +1,9 @@
-// Server-rendered Open Graph response for social crawlers.
-// Vercel routes social bots here while regular visitors receive index.html.
-const PREVIEW_FILE = '/assets/og-preview-fachri-ella.jpg?v=fachri-ella-preview-20261210-3';
+// Server-rendered Open Graph metadata for social crawlers.
+// The regular browser continues to receive index.html at the unchanged root URL.
+const config = require('../config.js');
+
+const FALLBACK_IMAGE = '/assets/og-wedding.png';
+const SITE_ORIGIN = 'https://wedding-invitation-f-e.vercel.app';
 
 function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, (char) => ({
@@ -8,23 +11,85 @@ function esc(value) {
   })[char]);
 }
 
-module.exports = async (req, res) => {
-  const origin = `https://${req.headers.host}`;
-  const requestUrl = new URL(req.url, origin);
-  const guest = requestUrl.searchParams.get('to') || '';
-  const canonicalUrl = `${origin}/${guest ? `?to=${encodeURIComponent(guest)}` : ''}`;
-  const destination = canonicalUrl;
-  const image = `${origin}${PREVIEW_FILE}`;
-  const title = 'Fachri Muhammad & Syahrifah — Wedding Announcement';
-  const description = 'Informasi pernikahan Fachri Muhammad & Syahrifah.';
+function safeImageUrl(value, origin) {
+  const candidate = String(value || '').trim();
+  if (!candidate) return `${origin}${FALLBACK_IMAGE}?v=fachri-syahrifah-preview-20261210-4`;
+  try {
+    const parsed = new URL(candidate, origin);
+    if (parsed.protocol !== 'https:') return `${origin}${FALLBACK_IMAGE}?v=fachri-syahrifah-preview-20261210-4`;
+    return parsed.href;
+  } catch (_) {
+    return `${origin}${FALLBACK_IMAGE}?v=fachri-syahrifah-preview-20261210-4`;
+  }
+}
 
+module.exports = async (req, res) => {
+  const requestUrl = new URL(req.url || '/', SITE_ORIGIN);
+  const guest = (requestUrl.searchParams.get('to') || '').trim().slice(0, 120);
+  const canonicalUrl = `${SITE_ORIGIN}/${guest ? `?to=${encodeURIComponent(guest)}` : ''}`;
+
+  let invitation = {};
+  try {
+    const endpoint = new URL(
+      `${String(config.supabaseUrl).replace(/\/$/, '')}/rest/v1/invitation_settings`
+    );
+    endpoint.searchParams.set('select', 'data');
+    endpoint.searchParams.set('invitation_id', `eq.${config.invitationId}`);
+    endpoint.searchParams.set('limit', '1');
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4500);
+    try {
+      const response = await fetch(endpoint.href, {
+        method: 'GET',
+        headers: {
+          apikey: config.supabaseAnonKey,
+          Accept: 'application/json'
+        },
+        cache: 'no-store',
+        signal: controller.signal
+      });
+      if (response.ok) {
+        const rows = await response.json();
+        if (Array.isArray(rows) && rows[0]?.data && typeof rows[0].data === 'object') {
+          invitation = rows[0].data;
+        }
+      } else {
+        console.error('Preview metadata Supabase HTTP:', response.status);
+      }
+    } finally {
+      clearTimeout(timeout);
+    }
+  } catch (error) {
+    console.error('Preview metadata fallback:', error?.message || error);
+  }
+
+  const groom = String(invitation.groomFullName || invitation.groomName || config.groomFullName || 'Fachri Muhammad').trim();
+  const bride = String(invitation.brideFullName || invitation.brideName || config.brideFullName || 'Syahrifah').trim();
+  const title = `${groom} & ${bride} — Wedding Announcement`;
+  const description = String(
+    invitation.pageDescription ||
+    `Informasi pernikahan ${groom} dan ${bride}.`
+  ).trim().slice(0, 300);
+  const image = safeImageUrl(invitation.ogImage, SITE_ORIGIN);
+  const imagePath = new URL(image).pathname.toLowerCase();
+  const imageType = imagePath.endsWith('.png') ? 'image/png'
+    : imagePath.endsWith('.webp') ? 'image/webp' : 'image/jpeg';
+  const imageWidth = Number.isInteger(Number(invitation.ogImageWidth)) &&
+    Number(invitation.ogImageWidth) > 0 && Number(invitation.ogImageWidth) <= 1200
+      ? Number(invitation.ogImageWidth) : 1200;
+  const imageHeight = Number.isInteger(Number(invitation.ogImageHeight)) &&
+    Number(invitation.ogImageHeight) > 0 && Number(invitation.ogImageHeight) <= 1600
+      ? Number(invitation.ogImageHeight) : (imagePath.endsWith('og-wedding.png') ? 630 : 843);
+
+  res.statusCode = 200;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0');
   res.setHeader('CDN-Cache-Control', 'no-store');
-  res.setHeader('Vary', 'User-Agent');
+  res.setHeader('Vercel-CDN-Cache-Control', 'no-store');
   res.setHeader('Pragma', 'no-cache');
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.statusCode = 200;
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.end(`<!doctype html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -35,17 +100,14 @@ module.exports = async (req, res) => {
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:image" content="${esc(image)}">
 <meta property="og:image:secure_url" content="${esc(image)}">
-<meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="843">
-<meta property="og:image:alt" content="Pengumuman pernikahan Fachri dan Ella">
+<meta property="og:image:type" content="${imageType}">
+<meta property="og:image:width" content="${imageWidth}">
+<meta property="og:image:height" content="${imageHeight}">
+<meta property="og:image:alt" content="${esc(`Undangan pernikahan ${groom} dan ${bride}`)}">
 <meta property="og:url" content="${esc(canonicalUrl)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${esc(image)}">
-<meta http-equiv="refresh" content="0;url=${esc(destination)}">
-</head><body><p>Membuka undangan… <a href="${esc(destination)}">Klik di sini jika tidak berpindah otomatis.</a></p>
-<script>window.location.replace(${JSON.stringify(destination)});</script>
-</body></html>`);
+</head><body></body></html>`);
 };
