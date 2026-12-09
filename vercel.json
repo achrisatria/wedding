@@ -11,12 +11,30 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": {
-            "re": "(?i)(whatsapp|linespider|line/|facebookexternalhit|facebot|twitterbot|telegrambot|slackbot|discordbot|linkedinbot|skypeuripreview)"
-          }
+          "value": ".*(WhatsApp|whatsapp|facebookexternalhit|facebot|Linespider|linespider|LINE|Line).*"
         }
       ],
       "dest": "/api/preview"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/assets/og-preview-fachri-ella.jpg",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
     }
   ]
 }

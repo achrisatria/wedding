@@ -615,8 +615,8 @@
       const image = document.createElement('img');
       image.alt = `Foto galeri ${index + 1}`;
       preparePhotoReveal(image);
-      image.loading = 'eager';
-      image.fetchPriority = 'high';
+      image.loading = 'lazy';
+      image.fetchPriority = 'low';
       image.decoding = 'async';
       image.src = url;
       figure.append(image);
