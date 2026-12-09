@@ -1,22 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "routes": [
-    {
-      "src": "^/$",
-      "methods": [
-        "GET",
-        "HEAD"
-      ],
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(WhatsApp|whatsapp|facebookexternalhit|facebot|Linespider|linespider|LINE|Line).*"
-        }
-      ],
-      "dest": "/api/preview"
-    }
-  ],
   "headers": [
     {
       "source": "/assets/og-preview-fachri-ella.jpg",
