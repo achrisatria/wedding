@@ -72,7 +72,7 @@
     const {data,error}=await client.from('invitation_settings').select('data').eq('invitation_id',invitationId).maybeSingle();
     if(error){status('profileStatus','Gagal memuat data: '+error.message,true);return;}
     current={...cfg,...(data?.data||{})};
-    fillForms(); renderPhotos(); renderSectionBackgrounds(); renderGallery(); renderBanks(); renderColors();
+    fillForms(); renderPhotos(); renderSectionBackgrounds(); renderGallery(); renderBanks(); renderColors(); renderTypography();
     await Promise.all([loadRsvp(),loadBook()]);
   }
   function fillForms(){
@@ -340,6 +340,112 @@
     });
   }
   $('resetColors').onclick=()=>{current.pageColors={};renderColors();status('colorStatus','Warna awal dipulihkan. Klik Simpan warna halaman untuk menerapkan.');};
+  const typographyDefaults={
+    headingFont:'Cormorant Garamond',bodyFont:'Manrope',scriptFont:'Italianno',arabicFont:'Amiri',
+    coverSize:60,sectionSize:62,bodySize:14,smallSize:10,arabicSize:20,buttonSize:10
+  };
+  const fontChoices={
+    headingFont:['Cormorant Garamond','Playfair Display','Lora','Libre Baskerville','EB Garamond','Merriweather'],
+    bodyFont:['Manrope','DM Sans','Montserrat','Poppins','Open Sans','Lato','Roboto'],
+    scriptFont:['Italianno','Great Vibes','Allura','Parisienne','Dancing Script'],
+    arabicFont:['Amiri','Noto Naskh Arabic','Scheherazade New']
+  };
+  const typographyInputIds=['typeHeadingFont','typeBodyFont','typeScriptFont','typeArabicFont','typeCoverSize','typeSectionSize','typeBodySize','typeSmallSize','typeArabicSize','typeButtonSize'];
+  const typographyFontQueries={
+    'Cormorant Garamond':'Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500',
+    'Playfair Display':'Playfair+Display:wght@400;500;600;700','Lora':'Lora:wght@400;500;600;700',
+    'Libre Baskerville':'Libre+Baskerville:wght@400;700','EB Garamond':'EB+Garamond:wght@400;500;600;700',
+    'Merriweather':'Merriweather:wght@400;700','Manrope':'Manrope:wght@400;500;600;700',
+    'DM Sans':'DM+Sans:wght@400;500;600;700','Montserrat':'Montserrat:wght@400;500;600;700',
+    'Poppins':'Poppins:wght@400;500;600;700','Open Sans':'Open+Sans:wght@400;600;700',
+    'Lato':'Lato:wght@400;700','Roboto':'Roboto:wght@400;500;700',
+    'Italianno':'Italianno','Great Vibes':'Great+Vibes','Allura':'Allura',
+    'Parisienne':'Parisienne','Dancing Script':'Dancing+Script:wght@400;500;600;700',
+    'Amiri':'Amiri:wght@400;700','Noto Naskh Arabic':'Noto+Naskh+Arabic:wght@400;500;600;700',
+    'Scheherazade New':'Scheherazade+New:wght@400;700'
+  };
+  function readTypographyForm(){
+    return {
+      headingFont:$('typeHeadingFont').value,bodyFont:$('typeBodyFont').value,
+      scriptFont:$('typeScriptFont').value,arabicFont:$('typeArabicFont').value,
+      coverSize:Number($('typeCoverSize').value)||typographyDefaults.coverSize,sectionSize:Number($('typeSectionSize').value)||typographyDefaults.sectionSize,
+      bodySize:Number($('typeBodySize').value)||typographyDefaults.bodySize,smallSize:Number($('typeSmallSize').value)||typographyDefaults.smallSize,
+      arabicSize:Number($('typeArabicSize').value)||typographyDefaults.arabicSize,buttonSize:Number($('typeButtonSize').value)||typographyDefaults.buttonSize
+    };
+  }
+  function typographyFontUrl(t){
+    const families=[...new Set([t.headingFont,t.bodyFont,t.scriptFont,t.arabicFont])].filter(name=>typographyFontQueries[name]);
+    return families.length?`https://fonts.googleapis.com/css2?${families.map(name=>`family=${typographyFontQueries[name]}`).join('&')}&display=swap`:'';
+  }
+  function applyTypographyToDocument(doc,t){
+    if(!doc?.documentElement)return;
+    const root=doc.documentElement.style;
+    root.setProperty('--font-heading-family',`"${t.headingFont}", Georgia, serif`);
+    root.setProperty('--font-body-family',`"${t.bodyFont}", Arial, sans-serif`);
+    root.setProperty('--font-script-family',`"${t.scriptFont}", cursive`);
+    root.setProperty('--font-arabic-family',`"${t.arabicFont}", serif`);
+    root.setProperty('--font-cover-size',`${t.coverSize}px`);
+    root.setProperty('--font-section-size',`${t.sectionSize}px`);
+    root.setProperty('--font-body-size',`${t.bodySize}px`);
+    root.setProperty('--font-small-size',`${t.smallSize}px`);
+    root.setProperty('--font-arabic-size',`${t.arabicSize}px`);
+    root.setProperty('--font-button-size',`${t.buttonSize}px`);
+    const href=typographyFontUrl(t);
+    let link=doc.getElementById('adminLiveTypographyFonts');
+    if(href){if(!link){link=doc.createElement('link');link.id='adminLiveTypographyFonts';link.rel='stylesheet';doc.head.append(link);}if(link.href!==href)link.href=href;}
+    else if(link)link.remove();
+  }
+  function updateTypographyPreview(){
+    const t=readTypographyForm();
+    const preview=$('typographyPreview');
+    const fontVars={heading:'headingFont',body:'bodyFont',script:'scriptFont',arabic:'arabicFont'};
+    Object.entries(fontVars).forEach(([css,key])=>preview.style.setProperty(`--preview-${css}`,`"${t[key]}"`));
+    preview.style.setProperty('--preview-cover-size',`${t.coverSize}px`);
+    preview.style.setProperty('--preview-section-size',`${t.sectionSize}px`);
+    preview.style.setProperty('--preview-body-size',`${t.bodySize}px`);
+    preview.style.setProperty('--preview-small-size',`${t.smallSize}px`);
+    preview.style.setProperty('--preview-arabic-size',`${t.arabicSize}px`);
+    preview.style.setProperty('--preview-button-size',`${t.buttonSize}px`);
+    const localHref=typographyFontUrl(t);
+    let link=$('adminTypographyFontLink');
+    if(localHref){if(!link){link=document.createElement('link');link.id='adminTypographyFontLink';link.rel='stylesheet';document.head.append(link);}if(link.href!==localHref)link.href=localHref;}
+    else if(link)link.remove();
+    const frame=$('fullTypographyPreviewFrame');
+    if(!frame.hidden){try{applyTypographyToDocument(frame.contentDocument,t);}catch(error){status('typographyStatus','Pratinjau penuh tidak dapat diperbarui. Pastikan halaman undangan berada pada domain yang sama.',true);}}
+  }
+  function renderTypography(){
+    const saved=current.typography&&typeof current.typography==='object'?current.typography:{};
+    Object.entries(fontChoices).forEach(([key,choices])=>{
+      const el=$(({headingFont:'typeHeadingFont',bodyFont:'typeBodyFont',scriptFont:'typeScriptFont',arabicFont:'typeArabicFont'})[key]);
+      el.innerHTML=choices.map(name=>`<option value="${esc(name)}">${esc(name)}</option>`).join('');
+      el.value=choices.includes(saved[key])?saved[key]:typographyDefaults[key];
+    });
+    const ids={coverSize:'typeCoverSize',sectionSize:'typeSectionSize',bodySize:'typeBodySize',smallSize:'typeSmallSize',arabicSize:'typeArabicSize',buttonSize:'typeButtonSize'};
+    Object.entries(ids).forEach(([key,id])=>{const limits={coverSize:[28,100],sectionSize:[22,76],bodySize:[11,24],smallSize:[7,18],arabicSize:[12,40],buttonSize:[8,20]}[key];const raw=Number(saved[key]??typographyDefaults[key]);const value=Number.isFinite(raw)?raw:typographyDefaults[key];set(id,Math.max(limits[0],Math.min(limits[1],value)));});
+    typographyInputIds.forEach(id=>{const el=$(id);el.oninput=updateTypographyPreview;el.onchange=updateTypographyPreview;});
+    updateTypographyPreview();
+  }
+  const fullPreviewButton=$('toggleFullTypographyPreview');
+  fullPreviewButton.onclick=()=>{
+    const frame=$('fullTypographyPreviewFrame');
+    const opening=frame.hidden;
+    frame.hidden=!opening;
+    fullPreviewButton.textContent=opening?'Tutup preview seluruh undangan':'Buka preview seluruh undangan';
+    if(opening){
+      if(!frame.dataset.loaded){frame.onload=()=>{frame.dataset.loaded='true';[500,1200,2400].forEach(delay=>window.setTimeout(updateTypographyPreview,delay));};frame.src='../?adminTypographyPreview=1';}
+      else updateTypographyPreview();
+    }
+  };
+  $('resetTypography').onclick=()=>{current.typography={};renderTypography();status('typographyStatus','Pengaturan default dipulihkan. Klik Simpan pengaturan font untuk menerapkan.');};
+  $('saveTypography').onclick=()=>{
+    const typography={};
+    Object.entries({headingFont:'typeHeadingFont',bodyFont:'typeBodyFont',scriptFont:'typeScriptFont',arabicFont:'typeArabicFont',coverSize:'typeCoverSize',sectionSize:'typeSectionSize',bodySize:'typeBodySize',smallSize:'typeSmallSize',arabicSize:'typeArabicSize',buttonSize:'typeButtonSize'}).forEach(([key,id])=>{
+      const value=$(id).value;
+      typography[key]=key.endsWith('Font')?value:Number(value);
+    });
+    savePatch({typography},'typographyStatus');
+  };
+
   $('saveColors').onclick=()=>{
     const pageColors={};
     colorSections.forEach(([key])=>{

@@ -28,6 +28,62 @@
       : []
   };
 
+  // Typography is stored as a small, validated settings object in Supabase.
+  // CSS variables keep the design system consistent across all screen sizes.
+  const typographyDefaults = {
+    headingFont: 'Cormorant Garamond', bodyFont: 'Manrope', scriptFont: 'Italianno', arabicFont: 'Amiri',
+    coverSize: 60, sectionSize: 62, bodySize: 14, smallSize: 10, arabicSize: 20, buttonSize: 10
+  };
+  const allowedFonts = {
+    headingFont: ['Cormorant Garamond','Playfair Display','Lora','Libre Baskerville','EB Garamond','Merriweather'],
+    bodyFont: ['Manrope','DM Sans','Montserrat','Poppins','Open Sans','Lato','Roboto'],
+    scriptFont: ['Italianno','Great Vibes','Allura','Parisienne','Dancing Script'],
+    arabicFont: ['Amiri','Noto Naskh Arabic','Scheherazade New']
+  };
+  const savedTypography = rawData.typography && typeof rawData.typography === 'object' ? rawData.typography : {};
+  const typography = { ...typographyDefaults };
+  Object.entries(allowedFonts).forEach(([key, choices]) => {
+    if (choices.includes(savedTypography[key])) typography[key] = savedTypography[key];
+  });
+  Object.keys(typographyDefaults).filter(key => key.endsWith('Size')).forEach(key => {
+    const limits = {coverSize:[28,100],sectionSize:[22,76],bodySize:[11,24],smallSize:[7,18],arabicSize:[12,40],buttonSize:[8,20]}[key];
+    const value = Number(savedTypography[key]);
+    if (Number.isFinite(value)) typography[key] = Math.max(limits[0], Math.min(limits[1], value));
+  });
+  const rootStyle = document.documentElement.style;
+  rootStyle.setProperty('--font-heading-family', `"${typography.headingFont}", Georgia, serif`);
+  rootStyle.setProperty('--font-body-family', `"${typography.bodyFont}", Arial, sans-serif`);
+  rootStyle.setProperty('--font-script-family', `"${typography.scriptFont}", cursive`);
+  rootStyle.setProperty('--font-arabic-family', `"${typography.arabicFont}", serif`);
+  rootStyle.setProperty('--me-serif', 'var(--font-heading-family)');
+  rootStyle.setProperty('--me-sans', 'var(--font-body-family)');
+  rootStyle.setProperty('--serif', 'var(--font-heading-family)');
+  rootStyle.setProperty('--sans', 'var(--font-body-family)');
+  rootStyle.setProperty('--script', 'var(--font-script-family)');
+  rootStyle.setProperty('--font-cover-size', `${typography.coverSize}px`);
+  rootStyle.setProperty('--font-section-size', `${typography.sectionSize}px`);
+  rootStyle.setProperty('--font-body-size', `${typography.bodySize}px`);
+  rootStyle.setProperty('--font-small-size', `${typography.smallSize}px`);
+  rootStyle.setProperty('--font-arabic-size', `${typography.arabicSize}px`);
+  rootStyle.setProperty('--font-button-size', `${typography.buttonSize}px`);
+  const googleFontQueries = {
+    'Playfair Display':'Playfair+Display:wght@400;500;600;700','Lora':'Lora:wght@400;500;600;700',
+    'Libre Baskerville':'Libre+Baskerville:wght@400;700','EB Garamond':'EB+Garamond:wght@400;500;600;700',
+    'Merriweather':'Merriweather:wght@400;700','DM Sans':'DM+Sans:wght@400;500;600;700',
+    'Montserrat':'Montserrat:wght@400;500;600;700','Poppins':'Poppins:wght@400;500;600;700',
+    'Open Sans':'Open+Sans:wght@400;600;700','Lato':'Lato:wght@400;700','Roboto':'Roboto:wght@400;500;700',
+    'Great Vibes':'Great+Vibes','Allura':'Allura','Parisienne':'Parisienne','Dancing Script':'Dancing+Script:wght@400;500;600;700',
+    'Noto Naskh Arabic':'Noto+Naskh+Arabic:wght@400;500;600;700','Scheherazade New':'Scheherazade+New:wght@400;700'
+  };
+  const selectedGoogleFamilies = [...new Set([typography.headingFont,typography.bodyFont,typography.scriptFont,typography.arabicFont])]
+    .filter(name => googleFontQueries[name]);
+  if (selectedGoogleFamilies.length) {
+    const fontLink = document.createElement('link');
+    fontLink.rel = 'stylesheet';
+    fontLink.href = `https://fonts.googleapis.com/css2?${selectedGoogleFamilies.map(name => `family=${googleFontQueries[name]}`).join('&')}&display=swap`;
+    document.head.append(fontLink);
+  }
+
   const $ = (id) => document.getElementById(id);
   const coupleNames = [data.groomName, data.brideName]
     .filter(Boolean).join(' & ');
@@ -113,6 +169,8 @@
     'openingTitle',
     data.openingTitle || 'THE WEDDING ANNOUNCEMENT'
   );
+  const openingTitleElement = $('openingTitle');
+  if (openingTitleElement) openingTitleElement.classList.toggle('has-arabic', /[\u0600-\u06FF]/.test(openingTitleElement.textContent));
   setText('openButton', data.openingButton || 'Buka Undangan');
 
   fitName($('coverGroom'), data.groomName);

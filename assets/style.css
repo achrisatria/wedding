@@ -556,7 +556,7 @@ html{scroll-padding-top:68px}body{background:var(--me-bg)!important;color:var(--
   margin:0!important;
   padding:0!important;
   color:#292a25!important;
-  font-family:'Cormorant Garamond',Georgia,serif!important;
+  font-family:var(--me-serif)!important;
   font-size:clamp(43px,10.8vw,60px)!important;
   font-weight:500!important;
   line-height:.96!important;
@@ -570,7 +570,7 @@ html{scroll-padding-top:68px}body{background:var(--me-bg)!important;color:var(--
   display:block!important;
   margin:0!important;
   padding:0!important;
-  font-family:'Cormorant Garamond',Georgia,serif!important;
+  font-family:var(--me-serif)!important;
   font-size:1em!important;
   font-weight:500!important;
   line-height:.98!important;
@@ -582,7 +582,7 @@ html{scroll-padding-top:68px}body{background:var(--me-bg)!important;color:var(--
   margin:0!important;
   padding:0!important;
   color:#806b3f!important;
-  font-family:'Cormorant Garamond',Georgia,serif!important;
+  font-family:var(--me-serif)!important;
   font-size:.58em!important;
   font-style:italic!important;
   font-weight:500!important;
@@ -843,3 +843,24 @@ img.photo-reveal.is-photo-visible{
   }
   .gift.section{padding-top:76px!important}
 }
+
+
+/* ===== TYPOGRAPHY SYSTEM: controlled from Admin > Tipografi & font ===== */
+:root{
+  --font-heading-family:'Cormorant Garamond',Georgia,serif;
+  --font-body-family:'Manrope',Arial,sans-serif;
+  --font-script-family:'Italianno',cursive;
+  --font-arabic-family:'Amiri',serif;
+  --font-cover-size:60px;--font-section-size:62px;--font-body-size:14px;
+  --font-small-size:10px;--font-arabic-size:20px;--font-button-size:10px;
+}
+body{font-family:var(--font-body-family)!important;font-size:var(--font-body-size)!important}
+.opening-content h1,.opening-content h1 span,.opening-content h1 i,.opening h1,.names,.section h2,.person h3,.event-panel h3,.rsvp-card h3,.guestbook-card h3{font-family:var(--font-heading-family)!important}
+.opening-content h1{font-size:clamp(min(42px,var(--font-cover-size)),10.8vw,var(--font-cover-size))!important}
+.names{font-size:clamp(min(34px,var(--font-section-size)),6vw,var(--font-section-size))!important}
+.section h2{font-size:clamp(min(34px,var(--font-section-size)),5vw,var(--font-section-size))!important}
+.smallcaps,.eyebrow,.date-label,.event-label,.section-kicker,.closing-greeting,.opening-date,.to-label,.countdown-title,.verse-ref{font-family:var(--font-body-family)!important;font-size:var(--font-small-size)!important}
+.smallcaps.has-arabic,[lang="ar"],[dir="rtl"]{font-family:var(--font-arabic-family)!important;font-size:var(--font-arabic-size)!important;letter-spacing:0!important;line-height:1.8!important;text-transform:none!important}
+.opening-note,.signature,.ornament{font-family:var(--font-script-family)!important}
+.open-button,.music-button,.map-button,.rsvp-submit{font-family:var(--font-body-family)!important;font-size:var(--font-button-size)!important}
+.intro,.verse,.event-time,.event-address,.gift-intro,.closing>p,.announcement-note p,.person p,.guestbook-intro,.event-panel p,.rsvp-card input,.rsvp-card select,.rsvp-card textarea{font-family:var(--font-body-family)!important;font-size:var(--font-body-size)!important}
