@@ -931,3 +931,30 @@ body{font-family:var(--font-body-family)!important;font-size:var(--font-body-siz
     padding-block:68px!important;
   }
 }
+
+
+/* ===== GLOBAL TYPOGRAPHY CONTROLS — Admin settings ===== */
+:root{
+  --font-name-family:var(--font-heading-family);
+  --font-label-family:var(--font-body-family);
+  --font-button-family:var(--font-body-family);
+  --font-account-family:var(--font-heading-family);
+  --font-name-size:46px;--font-account-size:22px;--font-form-size:13px;
+}
+body{font-family:var(--font-body-family)}
+.opening h1{font-family:var(--font-heading-family);font-size:var(--font-cover-size,60px)}
+.smallcaps,.eyebrow,.date-label,.event-label,.section-kicker,.closing-greeting,.verse-ref,.countdown-title,.countdown span,.bank-heading span{font-family:var(--font-label-family);font-size:var(--font-small-size,10px)}
+.names,.person h3,.person p,.guest-name,.signature,.signature-name{font-family:var(--font-name-family);font-size:var(--font-name-size)}
+.section h2{font-family:var(--font-heading-family);font-size:var(--font-section-size,62px)}
+.intro,.verse,.event-panel p,.announcement-note p,.gift-intro,.gift-thanks,.closing>p:not(.eyebrow),.guestbook-intro,.guestbook-entry p{font-family:var(--font-body-family);font-size:var(--font-body-size,14px)}
+.opening-note,.section-kicker span,.signature-name{font-family:var(--font-script-family)}
+[lang="ar"],[dir="rtl"],.arabic-text{font-family:var(--font-arabic-family);font-size:var(--font-arabic-size,20px);letter-spacing:0!important;line-height:1.9;direction:rtl}
+button,.open-button,.music-button,.map-button,.copy-button,.rsvp-submit{font-family:var(--font-button-family);font-size:var(--font-button-size,10px)}
+.bank-heading strong,.account-number,.account-owner{font-family:var(--font-account-family);font-size:var(--font-account-size,22px)}
+.rsvp-card label,.rsvp-card input,.rsvp-card select,.rsvp-card textarea,.rsvp-status{font-family:var(--font-button-family);font-size:var(--font-form-size,13px)}
+/* Requested alignment: all readable invitation text is centered without changing media/layout geometry. */
+/* Center readable text only; preserve flex/grid, controls, icons and media geometry. */
+body :where(h1,h2,h3,h4,h5,h6,p,span,strong,em,b,i,small,label,a,time,address,blockquote,figcaption,dt,dd,li,.names,.person,.guest-name,.signature,.signature-name,.account-number,.account-owner,.bank-heading,.rsvp-status){text-align:center!important}
+.bank-card{text-align:center!important}
+.bank-heading{ text-align:center!important }
+.rsvp-card input,.rsvp-card select,.rsvp-card textarea{text-align:center!important}

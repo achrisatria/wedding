@@ -64,3 +64,10 @@
 #fullTypographyPreviewFrame{display:block;width:100%;height:680px;margin-top:14px;border:1px solid var(--line);border-radius:12px;background:#fff}
 #fullTypographyPreviewFrame[hidden]{display:none}
 @media(max-width:650px){.typography-full-preview{align-items:stretch;flex-direction:column}.typography-full-preview .btn{width:100%}#fullTypographyPreviewFrame{height:560px}}
+/* Expanded all-text typography preview */
+.typography-preview{--preview-name-size:46px;--preview-cover-size:60px;--preview-section-size:32px;--preview-body-size:14px;--preview-small-size:10px;--preview-arabic-size:24px;--preview-button-size:10px;--preview-account-size:22px;text-align:center!important}
+.typography-preview *{text-align:center!important}
+.typography-preview h3{font-family:var(--preview-name),var(--preview-heading),Georgia,serif!important;font-size:var(--preview-name-size)!important}
+.typography-preview p{font-family:var(--preview-script),cursive!important}
+.typography-preview>span,.typography-preview small{font-family:var(--preview-label),Arial,sans-serif!important}
+.typography-preview div[lang="ar"]{font-family:var(--preview-arabic),serif!important}

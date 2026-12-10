@@ -31,58 +31,26 @@
   // Typography is stored as a small, validated settings object in Supabase.
   // CSS variables keep the design system consistent across all screen sizes.
   const typographyDefaults = {
-    headingFont: 'Cormorant Garamond', bodyFont: 'Manrope', scriptFont: 'Italianno', arabicFont: 'Amiri',
-    coverSize: 60, sectionSize: 62, bodySize: 14, smallSize: 10, arabicSize: 20, buttonSize: 10
+    nameFont:'Cormorant Garamond',headingFont:'Cormorant Garamond',bodyFont:'Manrope',labelFont:'Manrope',scriptFont:'Italianno',arabicFont:'Amiri',buttonFont:'Manrope',accountFont:'Cormorant Garamond',
+    nameSize:46,coverSize:60,sectionSize:62,bodySize:14,smallSize:10,arabicSize:20,buttonSize:10,accountSize:22,formSize:13
   };
-  const allowedFonts = {
-    headingFont: ['Cormorant Garamond','Playfair Display','Lora','Libre Baskerville','EB Garamond','Merriweather'],
-    bodyFont: ['Manrope','DM Sans','Montserrat','Poppins','Open Sans','Lato','Roboto'],
-    scriptFont: ['Italianno','Great Vibes','Allura','Parisienne','Dancing Script'],
-    arabicFont: ['Amiri','Noto Naskh Arabic','Scheherazade New','Noto Sans Arabic','Cairo']
+  const sharedFonts=['Cormorant Garamond','Playfair Display','Lora','Libre Baskerville','EB Garamond','Merriweather','Manrope','DM Sans','Montserrat','Poppins','Open Sans','Lato','Roboto'];
+  const allowedFonts={nameFont:sharedFonts,headingFont:sharedFonts,bodyFont:sharedFonts,labelFont:sharedFonts,buttonFont:sharedFonts,accountFont:sharedFonts,scriptFont:['Italianno','Great Vibes','Allura','Parisienne','Dancing Script'],arabicFont:['Amiri','Noto Naskh Arabic','Scheherazade New','Noto Sans Arabic','Cairo']};
+  const savedTypography=rawData.typography&&typeof rawData.typography==='object'?rawData.typography:{};
+  const typography={...typographyDefaults};
+  Object.entries(allowedFonts).forEach(([key,choices])=>{if(choices.includes(savedTypography[key]))typography[key]=savedTypography[key];});
+  const sizeLimits={nameSize:[16,100],coverSize:[20,100],sectionSize:[22,76],bodySize:[11,24],smallSize:[7,22],arabicSize:[12,48],buttonSize:[8,22],accountSize:[10,40],formSize:[10,24]};
+  Object.entries(sizeLimits).forEach(([key,[min,max]])=>{const value=Number(savedTypography[key]);if(Number.isFinite(value))typography[key]=Math.max(min,Math.min(max,value));});
+  const rootStyle=document.documentElement.style;
+  Object.entries({name:'nameFont',heading:'headingFont',body:'bodyFont',label:'labelFont',script:'scriptFont',arabic:'arabicFont',button:'buttonFont',account:'accountFont'}).forEach(([css,key])=>rootStyle.setProperty(`--font-${css}-family`,`"${typography[key]}"`));
+  rootStyle.setProperty('--me-serif','var(--font-heading-family)');rootStyle.setProperty('--me-sans','var(--font-body-family)');rootStyle.setProperty('--serif','var(--font-heading-family)');rootStyle.setProperty('--sans','var(--font-body-family)');rootStyle.setProperty('--script','var(--font-script-family)');
+  Object.entries(typography).filter(([key])=>key.endsWith('Size')).forEach(([key,value])=>rootStyle.setProperty(`--font-${key.replace('Size','')}-size`,`${value}px`));
+  const googleFontQueries={
+    'Cormorant Garamond':'Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500','Playfair Display':'Playfair+Display:wght@400;500;600;700','Lora':'Lora:wght@400;500;600;700','Libre Baskerville':'Libre+Baskerville:wght@400;700','EB Garamond':'EB+Garamond:wght@400;500;600;700','Merriweather':'Merriweather:wght@400;700','Manrope':'Manrope:wght@400;500;600;700','DM Sans':'DM+Sans:wght@400;500;600;700','Montserrat':'Montserrat:wght@400;500;600;700','Poppins':'Poppins:wght@400;500;600;700','Open Sans':'Open+Sans:wght@400;600;700','Lato':'Lato:wght@400;700','Roboto':'Roboto:wght@400;500;700','Italianno':'Italianno','Great Vibes':'Great+Vibes','Allura':'Allura','Parisienne':'Parisienne','Dancing Script':'Dancing+Script:wght@400;500;600;700','Amiri':'Amiri:wght@400;700','Noto Naskh Arabic':'Noto+Naskh+Arabic:wght@400;500;600;700','Scheherazade New':'Scheherazade+New:wght@400;700','Noto Sans Arabic':'Noto+Sans+Arabic:wght@400;500;600;700','Cairo':'Cairo:wght@400;500;600;700'
   };
-  const savedTypography = rawData.typography && typeof rawData.typography === 'object' ? rawData.typography : {};
-  const typography = { ...typographyDefaults };
-  Object.entries(allowedFonts).forEach(([key, choices]) => {
-    if (choices.includes(savedTypography[key])) typography[key] = savedTypography[key];
-  });
-  Object.keys(typographyDefaults).filter(key => key.endsWith('Size')).forEach(key => {
-    const limits = {coverSize:[28,100],sectionSize:[22,76],bodySize:[11,24],smallSize:[7,18],arabicSize:[12,40],buttonSize:[8,20]}[key];
-    const value = Number(savedTypography[key]);
-    if (Number.isFinite(value)) typography[key] = Math.max(limits[0], Math.min(limits[1], value));
-  });
-  const rootStyle = document.documentElement.style;
-  rootStyle.setProperty('--font-heading-family', `"${typography.headingFont}", Georgia, serif`);
-  rootStyle.setProperty('--font-body-family', `"${typography.bodyFont}", Arial, sans-serif`);
-  rootStyle.setProperty('--font-script-family', `"${typography.scriptFont}", cursive`);
-  rootStyle.setProperty('--font-arabic-family', `"${typography.arabicFont}", serif`);
-  rootStyle.setProperty('--me-serif', 'var(--font-heading-family)');
-  rootStyle.setProperty('--me-sans', 'var(--font-body-family)');
-  rootStyle.setProperty('--serif', 'var(--font-heading-family)');
-  rootStyle.setProperty('--sans', 'var(--font-body-family)');
-  rootStyle.setProperty('--script', 'var(--font-script-family)');
-  rootStyle.setProperty('--font-cover-size', `${typography.coverSize}px`);
-  rootStyle.setProperty('--font-section-size', `${typography.sectionSize}px`);
-  rootStyle.setProperty('--font-body-size', `${typography.bodySize}px`);
-  rootStyle.setProperty('--font-small-size', `${typography.smallSize}px`);
-  rootStyle.setProperty('--font-arabic-size', `${typography.arabicSize}px`);
-  rootStyle.setProperty('--font-button-size', `${typography.buttonSize}px`);
-  const googleFontQueries = {
-    'Playfair Display':'Playfair+Display:wght@400;500;600;700','Lora':'Lora:wght@400;500;600;700',
-    'Libre Baskerville':'Libre+Baskerville:wght@400;700','EB Garamond':'EB+Garamond:wght@400;500;600;700',
-    'Merriweather':'Merriweather:wght@400;700','DM Sans':'DM+Sans:wght@400;500;600;700',
-    'Montserrat':'Montserrat:wght@400;500;600;700','Poppins':'Poppins:wght@400;500;600;700',
-    'Open Sans':'Open+Sans:wght@400;600;700','Lato':'Lato:wght@400;700','Roboto':'Roboto:wght@400;500;700',
-    'Great Vibes':'Great+Vibes','Allura':'Allura','Parisienne':'Parisienne','Dancing Script':'Dancing+Script:wght@400;500;600;700',
-    'Noto Naskh Arabic':'Noto+Naskh+Arabic:wght@400;500;600;700','Scheherazade New':'Scheherazade+New:wght@400;700','Noto Sans Arabic':'Noto+Sans+Arabic:wght@400;500;600;700','Cairo':'Cairo:wght@400;500;600;700'
-  };
-  const selectedGoogleFamilies = [...new Set([typography.headingFont,typography.bodyFont,typography.scriptFont,typography.arabicFont])]
-    .filter(name => googleFontQueries[name]);
-  if (selectedGoogleFamilies.length) {
-    const fontLink = document.createElement('link');
-    fontLink.rel = 'stylesheet';
-    fontLink.href = `https://fonts.googleapis.com/css2?${selectedGoogleFamilies.map(name => `family=${googleFontQueries[name]}`).join('&')}&display=swap`;
-    document.head.append(fontLink);
-  }
+  const selectedGoogleFamilies=[...new Set(Object.values(allowedFonts).flatMap((_,i)=>Object.keys(allowedFonts).map(key=>typography[key])))].filter(name=>googleFontQueries[name]);
+  if(selectedGoogleFamilies.length){const fontLink=document.createElement('link');fontLink.rel='stylesheet';fontLink.href=`https://fonts.googleapis.com/css2?${selectedGoogleFamilies.map(name=>`family=${googleFontQueries[name]}`).join('&')}&display=swap`;document.head.append(fontLink);}
+  const typographyCenterStyle=document.createElement('style');typographyCenterStyle.id='invitationTypographyAlignment';typographyCenterStyle.textContent='body :where(h1,h2,h3,h4,h5,h6,p,span,strong,em,b,i,small,label,a,time,address,blockquote,figcaption,dt,dd,li,.names,.person,.guest-name,.signature,.signature-name,.account-number,.account-owner,.bank-heading,.rsvp-status){text-align:center!important}.bank-card{text-align:center!important}.bank-heading{text-align:center!important}.rsvp-card input,.rsvp-card select,.rsvp-card textarea{text-align:center!important}';document.head.append(typographyCenterStyle);
 
   const $ = (id) => document.getElementById(id);
   const coupleNames = [data.groomName, data.brideName]
