@@ -884,3 +884,48 @@ body{font-family:var(--font-body-family)!important;font-size:var(--font-body-siz
     padding-bottom:26px!important;
   }
 }
+
+
+/* ===== CONSISTENT RESPONSIVE SECTION SPACING =====
+   Normalize vertical and horizontal padding for every invitation section.
+   Keep the opening cover separate; it is a fixed overlay, not a content section.
+*/
+.section.section{
+  box-sizing:border-box!important;
+  padding:clamp(44px,5.2vw,76px) clamp(16px,4vw,44px)!important;
+}
+.hero.section{
+  padding-block:clamp(44px,5.2vw,76px)!important;
+}
+@media (min-width:701px) and (max-width:1100px){
+  .section{
+    padding:62px clamp(22px,3.5vw,36px)!important;
+  }
+  .hero.section{
+    padding-block:58px!important;
+  }
+}
+@media (max-width:700px){
+  .section{
+    padding:44px 18px!important;
+  }
+  .hero.section{
+    padding:36px 18px 42px!important;
+  }
+}
+@media (max-width:390px){
+  .section{
+    padding:38px 15px!important;
+  }
+  .hero.section{
+    padding:30px 15px 34px!important;
+  }
+}
+@media (min-width:1101px){
+  .section{
+    padding:76px clamp(32px,4vw,64px)!important;
+  }
+  .hero.section{
+    padding-block:68px!important;
+  }
+}
