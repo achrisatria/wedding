@@ -38,7 +38,7 @@
     headingFont: ['Cormorant Garamond','Playfair Display','Lora','Libre Baskerville','EB Garamond','Merriweather'],
     bodyFont: ['Manrope','DM Sans','Montserrat','Poppins','Open Sans','Lato','Roboto'],
     scriptFont: ['Italianno','Great Vibes','Allura','Parisienne','Dancing Script'],
-    arabicFont: ['Amiri','Noto Naskh Arabic','Scheherazade New']
+    arabicFont: ['Amiri','Noto Naskh Arabic','Scheherazade New','Noto Sans Arabic','Cairo']
   };
   const savedTypography = rawData.typography && typeof rawData.typography === 'object' ? rawData.typography : {};
   const typography = { ...typographyDefaults };
@@ -73,7 +73,7 @@
     'Montserrat':'Montserrat:wght@400;500;600;700','Poppins':'Poppins:wght@400;500;600;700',
     'Open Sans':'Open+Sans:wght@400;600;700','Lato':'Lato:wght@400;700','Roboto':'Roboto:wght@400;500;700',
     'Great Vibes':'Great+Vibes','Allura':'Allura','Parisienne':'Parisienne','Dancing Script':'Dancing+Script:wght@400;500;600;700',
-    'Noto Naskh Arabic':'Noto+Naskh+Arabic:wght@400;500;600;700','Scheherazade New':'Scheherazade+New:wght@400;700'
+    'Noto Naskh Arabic':'Noto+Naskh+Arabic:wght@400;500;600;700','Scheherazade New':'Scheherazade+New:wght@400;700','Noto Sans Arabic':'Noto+Sans+Arabic:wght@400;500;600;700','Cairo':'Cairo:wght@400;500;600;700'
   };
   const selectedGoogleFamilies = [...new Set([typography.headingFont,typography.bodyFont,typography.scriptFont,typography.arabicFont])]
     .filter(name => googleFontQueries[name]);

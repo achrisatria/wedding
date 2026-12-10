@@ -348,7 +348,7 @@
     headingFont:['Cormorant Garamond','Playfair Display','Lora','Libre Baskerville','EB Garamond','Merriweather'],
     bodyFont:['Manrope','DM Sans','Montserrat','Poppins','Open Sans','Lato','Roboto'],
     scriptFont:['Italianno','Great Vibes','Allura','Parisienne','Dancing Script'],
-    arabicFont:['Amiri','Noto Naskh Arabic','Scheherazade New']
+    arabicFont:['Amiri','Noto Naskh Arabic','Scheherazade New','Noto Sans Arabic','Cairo']
   };
   const typographyInputIds=['typeHeadingFont','typeBodyFont','typeScriptFont','typeArabicFont','typeCoverSize','typeSectionSize','typeBodySize','typeSmallSize','typeArabicSize','typeButtonSize'];
   const typographyFontQueries={
@@ -362,7 +362,7 @@
     'Italianno':'Italianno','Great Vibes':'Great+Vibes','Allura':'Allura',
     'Parisienne':'Parisienne','Dancing Script':'Dancing+Script:wght@400;500;600;700',
     'Amiri':'Amiri:wght@400;700','Noto Naskh Arabic':'Noto+Naskh+Arabic:wght@400;500;600;700',
-    'Scheherazade New':'Scheherazade+New:wght@400;700'
+    'Scheherazade New':'Scheherazade+New:wght@400;700','Noto Sans Arabic':'Noto+Sans+Arabic:wght@400;500;600;700','Cairo':'Cairo:wght@400;500;600;700'
   };
   function readTypographyForm(){
     return {

@@ -860,7 +860,9 @@ body{font-family:var(--font-body-family)!important;font-size:var(--font-body-siz
 .names{font-size:clamp(min(34px,var(--font-section-size)),6vw,var(--font-section-size))!important}
 .section h2{font-size:clamp(min(34px,var(--font-section-size)),5vw,var(--font-section-size))!important}
 .smallcaps,.eyebrow,.date-label,.event-label,.section-kicker,.closing-greeting,.opening-date,.to-label,.countdown-title,.verse-ref{font-family:var(--font-body-family)!important;font-size:var(--font-small-size)!important}
-.smallcaps.has-arabic,[lang="ar"],[dir="rtl"]{font-family:var(--font-arabic-family)!important;font-size:var(--font-arabic-size)!important;letter-spacing:0!important;line-height:1.8!important;text-transform:none!important}
+/* Arabic typography: explicitly targets real Arabic content and overrides Latin eyebrow styles. */
+.smallcaps.has-arabic,.arabic-text,[lang="ar"],[dir="rtl"]{font-family:var(--font-arabic-family)!important;font-size:var(--font-arabic-size)!important;font-weight:400!important;letter-spacing:normal!important;word-spacing:normal!important;line-height:1.9!important;text-transform:none!important;direction:rtl!important;unicode-bidi:isolate!important;font-kerning:normal;text-rendering:optimizeLegibility}
+.hero .eyebrow[lang="ar"],.hero .eyebrow.arabic-text{font-family:var(--font-arabic-family)!important;font-size:var(--font-arabic-size)!important;font-weight:400!important;letter-spacing:normal!important;line-height:1.9!important;direction:rtl!important;unicode-bidi:isolate!important;text-transform:none!important}
 .opening-note,.signature,.ornament{font-family:var(--font-script-family)!important}
 .open-button,.music-button,.map-button,.rsvp-submit{font-family:var(--font-body-family)!important;font-size:var(--font-button-size)!important}
 .intro,.verse,.event-time,.event-address,.gift-intro,.closing>p,.announcement-note p,.person p,.guestbook-intro,.event-panel p,.rsvp-card input,.rsvp-card select,.rsvp-card textarea{font-family:var(--font-body-family)!important;font-size:var(--font-body-size)!important}
