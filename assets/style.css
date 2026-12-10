@@ -958,3 +958,45 @@ body :where(h1,h2,h3,h4,h5,h6,p,span,strong,em,b,i,small,label,a,time,address,bl
 .bank-card{text-align:center!important}
 .bank-heading{ text-align:center!important }
 .rsvp-card input,.rsvp-card select,.rsvp-card textarea{text-align:center!important}
+
+
+/* FINAL TEXT ALIGNMENT FIX: center text blocks within their own section without changing layout. */
+.hero .date-label,
+.hero .verse,
+.hero .verse-ref,
+.hero .intro,
+.hero .eyebrow,
+.hero .names,
+.section .section-kicker,
+.section > h2,
+.section .event-label,
+.section .event-time,
+.section .event-address,
+.section .gift-intro,
+.section .gift-thanks,
+.section .announcement-note,
+.section .closing-greeting,
+.section .closing > p,
+.section .person h3,
+.section .person p {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  text-align: center !important;
+}
+.hero .date-label {
+  letter-spacing: 2.5px;
+  text-indent: 0;
+}
+.hero .verse,
+.hero .verse-ref {
+  text-indent: 0;
+}
+[lang="ar"], [dir="rtl"], .arabic-text {
+  text-align: center !important;
+  direction: rtl;
+  unicode-bidi: isolate;
+}
