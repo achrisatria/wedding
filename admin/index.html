@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Admin Undangan</title><link rel="preconnect" href="https://ajuedbojptgutfefszwt.supabase.co" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="admin.css?v=direct-text-editor-20261211-1"></head>
+<title>Admin Undangan</title><link rel="preconnect" href="https://ajuedbojptgutfefszwt.supabase.co" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="admin.css?v=align-mobile-20261211-2"></head>
 <body><main class="shell">
 <header class="topbar"><div><p class="eyebrow">WEDDING INVITATION</p><h1>Dashboard Admin</h1><p>Kelola semua konten undangan dari satu tempat.</p></div><button id="logout" class="btn btn-light" hidden>Keluar</button></header>
 <section id="loginPanel" class="panel login"><h2>Masuk Admin</h2><label>Email<input id="email" type="email" autocomplete="username"></label><label>Password<input id="password" type="password" autocomplete="current-password"></label><button id="login" class="btn">Masuk</button><p id="loginStatus" class="status"></p></section>
@@ -38,14 +38,15 @@
     <label>Ukuran tombol (px)<input id="typeButtonSize" type="number" min="8" max="20" step="1"></label>
   </div></article>
 </div>
-<p class="muted typography-note">Klik dua kali langsung pada tulisan di undangan di bawah untuk mengubah font dan ukurannya.</p>
-<div class="typography-full-preview"><iframe id="fullTypographyPreviewFrame" title="Undangan langsung — klik dua kali tulisan untuk mengedit font dan ukuran" loading="eager"></iframe></div>
+<div class="typography-preview-toolbar"><p class="muted typography-note">Klik dua kali tulisan untuk mengatur font, ukuran, dan perataan. Pilih tampilan desktop atau mobile.</p><div class="preview-device-switch" role="group" aria-label="Ukuran preview"><button type="button" id="previewDesktop" class="btn btn-light active" aria-pressed="true">Desktop</button><button type="button" id="previewMobile" class="btn btn-light" aria-pressed="false">Mobile</button></div></div>
+<div class="typography-full-preview" id="typographyPreviewViewport"><iframe id="fullTypographyPreviewFrame" title="Undangan langsung — klik dua kali tulisan untuk mengedit font dan ukuran" loading="eager"></iframe></div>
 <dialog id="textStyleDialog" class="text-style-dialog">
   <form method="dialog" id="textStyleForm">
     <h3>Edit tulisan undangan</h3>
     <p id="textStyleTarget" class="muted"></p>
     <label>Jenis font<select id="textStyleFont"></select></label>
     <label>Ukuran font (px)<input id="textStyleSize" type="number" min="8" max="120" step="1"></label>
+    <label>Perataan tulisan<select id="textStyleAlign"><option value="center">Rata tengah</option><option value="left">Rata kiri</option><option value="right">Rata kanan</option></select></label>
     <div class="text-style-actions"><button type="button" id="resetTextStyle" class="btn btn-light">Gunakan default</button><span></span><button value="cancel" class="btn btn-light">Batal</button><button type="button" id="applyTextStyle" class="btn">Terapkan</button></div>
   </form>
 </dialog>
@@ -58,4 +59,4 @@
 <section id="tab-guestbook" class="panel tab-panel" hidden><div class="section-head"><div><span class="eyebrow">UCAPAN & DOA</span><h2>Kelola ucapan</h2></div><button id="refreshGuestbook" class="btn btn-light">Muat ulang</button></div><div id="guestbookTable" class="entries">Memuat data…</div></section>
 <section id="tab-guests" class="panel tab-panel" hidden><div class="section-head"><div><span class="eyebrow">PERSONALISASI</span><h2>Nama tamu undangan</h2><p>Satu nama per baris. Sistem membuat tautan personal menggunakan parameter ?to=.</p></div></div><textarea id="guestNames" rows="8" placeholder="Bapak Ahmad&#10;Ibu Siti"></textarea><button id="makeLinks" class="btn">Buat tautan undangan</button><div id="guestLinks" class="entries"></div></section>
 </section><footer>Admin privat · Jangan bagikan akses akun admin.</footer></main>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="../config.js"></script><script defer src="admin.js?v=direct-text-editor-20261211-1"></script></body></html>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="../config.js"></script><script defer src="admin.js?v=align-mobile-20261211-2"></script></body></html>

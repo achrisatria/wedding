@@ -49,6 +49,7 @@
     try{document.querySelectorAll(selector).forEach(element=>{
       const size=Number(style.size);if(Number.isFinite(size)&&size>=8&&size<=120)element.style.setProperty('font-size',`${size}px`,'important');
       if(typeof style.font==='string'&&allowedFontsForIndividual.includes(style.font))element.style.setProperty('font-family',`"${style.font}"`,'important');
+      if(['left','center','right'].includes(style.align))element.style.setProperty('text-align',style.align,'important');
     });}catch(error){}
   });
   const rootStyle=document.documentElement.style;

@@ -391,6 +391,7 @@
       try{doc.querySelectorAll(selector).forEach(el=>{
         const n=Number(style.size);if(Number.isFinite(n)&&n>=8&&n<=120)el.style.setProperty('font-size',`${n}px`,'important');
         if(typeof style.font==='string'&&sharedFonts.includes(style.font))el.style.setProperty('font-family',`"${style.font}"`,'important');
+        if(['left','center','right'].includes(style.align))el.style.setProperty('text-align',style.align,'important');
       });}catch(e){}
     });
   }
@@ -419,6 +420,7 @@
       $('textStyleTarget').textContent=`Tulisan: ${el.textContent.trim().slice(0,90)}`;
       $('textStyleFont').value=sharedFonts.includes(saved.font)?saved.font:(sharedFonts.find(f=>font.toLowerCase().includes(f.toLowerCase()))||'Manrope');
       $('textStyleSize').value=saved.size||Math.round(parseFloat(getComputedStyle(el).fontSize)||14);
+      $('textStyleAlign').value=['left','center','right'].includes(saved.align)?saved.align:getComputedStyle(el).textAlign;
       const dialog=$('textStyleDialog');
       if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
     },true);
@@ -427,9 +429,9 @@
     if(!activeTextEdit)return;
     const {doc,selector}=activeTextEdit;
     if(reset)delete customTextStyles[selector];
-    else customTextStyles[selector]={font:$('textStyleFont').value,size:Number($('textStyleSize').value)};
-    if(reset){activeTextEdit.el.style.removeProperty('font-size');activeTextEdit.el.style.removeProperty('font-family');}
-    else {activeTextEdit.el.style.setProperty('font-size',`${Number($('textStyleSize').value)}px`,'important');activeTextEdit.el.style.setProperty('font-family',`"${$('textStyleFont').value}"`,'important');}
+    else customTextStyles[selector]={font:$('textStyleFont').value,size:Number($('textStyleSize').value),align:$('textStyleAlign').value};
+    if(reset){activeTextEdit.el.style.removeProperty('font-size');activeTextEdit.el.style.removeProperty('font-family');activeTextEdit.el.style.removeProperty('text-align');}
+    else {activeTextEdit.el.style.setProperty('font-size',`${Number($('textStyleSize').value)}px`,'important');activeTextEdit.el.style.setProperty('font-family',`"${$('textStyleFont').value}"`,'important');activeTextEdit.el.style.setProperty('text-align',$('textStyleAlign').value,'important');}
     applyTypographyToDocument(doc,readTypographyForm());
     const dialog=$('textStyleDialog');if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');
     status('typographyStatus',reset?'Format tulisan dikembalikan ke font kategori.':'Font dan ukuran tulisan diterapkan pada preview. Klik Simpan pengaturan font untuk menyimpan.');
@@ -484,6 +486,15 @@
     catch(error){status('typographyStatus','Preview undangan tidak dapat diakses. Pastikan halaman Admin dan undangan berada pada domain yang sama.',true);}
   };
   fullPreviewFrame.src='../?adminTypographyPreview=1';
+  const previewViewport=$('typographyPreviewViewport');
+  function setTypographyPreviewDevice(device){
+    const mobile=device==='mobile';previewViewport.classList.toggle('mobile-preview',mobile);
+    $('previewMobile').classList.toggle('active',mobile);$('previewDesktop').classList.toggle('active',!mobile);
+    $('previewMobile').setAttribute('aria-pressed',String(mobile));$('previewDesktop').setAttribute('aria-pressed',String(!mobile));
+  }
+  $('previewDesktop').onclick=()=>setTypographyPreviewDevice('desktop');
+  $('previewMobile').onclick=()=>setTypographyPreviewDevice('mobile');
+  setTypographyPreviewDevice('desktop');
   $('resetTypography').onclick=()=>{current.typography={};renderTypography();status('typographyStatus','Pengaturan default dipulihkan. Klik Simpan pengaturan font untuk menerapkan.');};
   $('saveTypography').onclick=()=>{
     const typography=readTypographyForm();
