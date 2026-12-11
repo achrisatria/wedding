@@ -515,9 +515,15 @@
     // phone-shaped frame reduced the iframe's content width and changed all
     // mobile media-query breakpoints compared with the public page.
     const isMobile=previewDevice==='mobile';
+    // On a phone, use the real visible CSS viewport width. window.innerWidth
+    // can be wider than the page's usable viewport (browser UI/zoom), which
+    // makes long closing text wrap differently from the public invitation.
+    const liveMobileWidth=Math.round(
+      window.visualViewport?.width || document.documentElement.clientWidth || window.innerWidth
+    );
     const viewportWidth=isMobile
-      ? Math.max(320,Math.min(430,window.innerWidth<=760?window.innerWidth:390))
-      : Math.max(1024,window.innerWidth);
+      ? (window.innerWidth<=760 ? Math.max(280,liveMobileWidth) : 390)
+      : Math.max(1024,document.documentElement.clientWidth || window.innerWidth);
     previewViewport.style.width=`${viewportWidth}px`;
     previewViewport.style.maxWidth='none';
     previewViewport.style.marginLeft=`calc(50% - ${viewportWidth/2}px)`;
@@ -539,9 +545,19 @@
   window.addEventListener('resize',()=>{if(previewDevice==='mobile')syncPreviewViewportWidth();});
   setTypographyPreviewDevice('desktop');
   $('resetTypography').onclick=()=>{current.typography={};renderTypography();status('typographyStatus','Pengaturan default dipulihkan. Klik Simpan pengaturan font untuk menerapkan.');};
-  $('saveTypography').onclick=()=>{
+  $('saveTypography').onclick=async()=>{
     const typography=readTypographyForm();
-    savePatch({typography},'typographyStatus');
+    const saved=await savePatch({typography},'typographyStatus');
+    if(!saved)return;
+    // Reload the same public invitation document after the database confirms
+    // the save. This verifies the persisted result, not only inline preview CSS.
+    const frame=$('fullTypographyPreviewFrame');
+    if(frame){
+      const previewUrl=new URL('../',window.location.href);
+      previewUrl.searchParams.set('adminTypographyPreview','1');
+      previewUrl.searchParams.set('typographySaved',String(Date.now()));
+      frame.src=previewUrl.href;
+    }
   };
 
   $('saveColors').onclick=()=>{

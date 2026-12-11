@@ -44,14 +44,23 @@
   // Per-element font sizes saved from the Admin full-page preview.
   const allowedFontsForIndividual=['Playfair Display','Bodoni Moda','DM Serif Display','Cormorant Garamond','Lora','Libre Baskerville','EB Garamond','Merriweather','Manrope','Plus Jakarta Sans','Inter','DM Sans','Montserrat','Poppins','Open Sans','Lato','Roboto','Amiri','Noto Naskh Arabic','Scheherazade New','Noto Sans Arabic','Cairo'];
   const customTextStyles=savedTypography.customTextStyles&&typeof savedTypography.customTextStyles==='object'?savedTypography.customTextStyles:{};
-  Object.entries(customTextStyles).forEach(([selector,style])=>{
-    if(typeof selector!=='string'||selector.length>500||!style||typeof style!=='object')return;
-    try{document.querySelectorAll(selector).forEach(element=>{
-      const size=Number(style.size);if(Number.isFinite(size)&&size>=8&&size<=120)element.style.setProperty('font-size',`${size}px`,'important');
-      if(typeof style.font==='string'&&allowedFontsForIndividual.includes(style.font))element.style.setProperty('font-family',`"${style.font}"`,'important');
-      if(['left','center','right'].includes(style.align))element.style.setProperty('text-align',style.align,'important');
-    });}catch(error){}
-  });
+  // Apply per-element typography only after the invitation has completed its
+  // initial DOM updates. This avoids selectors binding to an intermediate
+  // state and ensures the public URL uses the same final elements as Admin.
+  function applySavedCustomTextStyles(){
+    Object.entries(customTextStyles).forEach(([selector,style])=>{
+      if(typeof selector!=='string'||selector.length>500||!style||typeof style!=='object')return;
+      try{
+        const matches=document.querySelectorAll(selector);
+        matches.forEach(element=>{
+          const size=Number(style.size);
+          if(Number.isFinite(size)&&size>=8&&size<=120)element.style.setProperty('font-size',`${size}px`,'important');
+          if(typeof style.font==='string'&&allowedFontsForIndividual.includes(style.font))element.style.setProperty('font-family',`"${style.font}"`,'important');
+          if(['left','center','right'].includes(style.align))element.style.setProperty('text-align',style.align,'important');
+        });
+      }catch(error){console.warn('Pengaturan tipografi individual dilewati:',error);}
+    });
+  }
   const rootStyle=document.documentElement.style;
   Object.entries({name:'nameFont',heading:'headingFont',body:'bodyFont',label:'labelFont',script:'scriptFont',arabic:'arabicFont',button:'buttonFont',account:'accountFont'}).forEach(([css,key])=>rootStyle.setProperty(`--font-${css}-family`,`"${typography[key]}"`));
   rootStyle.setProperty('--me-serif','var(--font-heading-family)');rootStyle.setProperty('--me-sans','var(--font-body-family)');rootStyle.setProperty('--serif','var(--font-heading-family)');rootStyle.setProperty('--sans','var(--font-body-family)');rootStyle.setProperty('--script','var(--font-script-family)');
@@ -805,6 +814,10 @@
 
   updateCountdown();
   if (hasExactEventTime) window.setInterval(updateCountdown, 1000);
+
+  // Apply individual typography after all invitation sections and text nodes
+  // have reached their final initial state, matching the public URL exactly.
+  applySavedCustomTextStyles();
 
   // Reveal only after Supabase data has been fetched and all invitation content is rendered.
   const openingScreen = $('opening');
