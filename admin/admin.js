@@ -459,17 +459,35 @@
     Object.entries({name:'nameFont',heading:'headingFont',body:'bodyFont',label:'labelFont',script:'scriptFont',arabic:'arabicFont',button:'buttonFont',account:'accountFont'}).forEach(([css,key])=>root.setProperty(`--font-${css}-family`,`"${t[key]}"`));
     Object.entries(sizeFieldIds).forEach(([key,id])=>root.setProperty(`--font-${key.replace('Size','')}-size`,`${t[key]}px`));
     root.setProperty('--font-cover-size',`${t.coverSize}px`);root.setProperty('--font-section-size',`${t.sectionSize}px`);root.setProperty('--font-body-size',`${t.bodySize}px`);root.setProperty('--font-small-size',`${t.smallSize}px`);root.setProperty('--font-arabic-size',`${t.arabicSize}px`);root.setProperty('--font-button-size',`${t.buttonSize}px`);root.setProperty('--font-account-size',`${t.accountSize}px`);root.setProperty('--font-form-size',`${t.formSize}px`);
-    let center=doc.getElementById('adminTypographyCenterStyle');
-    if(!center){center=doc.createElement('style');center.id='adminTypographyCenterStyle';doc.head.append(center);}
-    center.textContent='body :where(h1,h2,h3,h4,h5,h6,p,span,strong,em,b,i,small,label,a,time,address,blockquote,figcaption,dt,dd,li,.names,.person,.guest-name,.signature,.signature-name,.account-number,.account-owner,.bank-heading,.rsvp-status){text-align:center!important}.bank-card{text-align:center!important}.bank-heading{text-align:center!important}.rsvp-card input,.rsvp-card select,.rsvp-card textarea{text-align:center!important}';
+    // Keep the preview's layout/alignment identical to the public invitation.
+    // The public page already installs its own invitationTypographyAlignment
+    // rules from assets/script.js. Do not add a second, preview-only alignment
+    // stylesheet here: it made bank cards and RSVP controls differ from mobile.
+    const previewOnlyAlignment=doc.getElementById('adminTypographyCenterStyle');
+    if(previewOnlyAlignment)previewOnlyAlignment.remove();
     applyCustomTextStyles(doc,t);
     const href=typographyFontUrl(t);let link=doc.getElementById('adminLiveTypographyFonts');
-    if(href){if(!link){link=doc.createElement('link');link.id='adminLiveTypographyFonts';link.rel='stylesheet';doc.head.append(link);}if(link.href!==href)link.href=href;}else if(link)link.remove();
+    if(href){
+      if(!link){link=doc.createElement('link');link.id='adminLiveTypographyFonts';link.rel='stylesheet';doc.head.append(link);}
+      if(link.href!==href){
+        link.href=href;
+        link.onload=()=>{try{doc.fonts?.ready?.then(()=>window.requestAnimationFrame(()=>window.requestAnimationFrame(()=>{})));}catch(e){}};
+      }
+    }else if(link)link.remove();
   }
   function updateTypographyPreview(){
     const t=readTypographyForm(),frame=$('fullTypographyPreviewFrame');
     if(frame?.contentDocument?.documentElement){
-      try{applyTypographyToDocument(frame.contentDocument,t);enableDoubleClickTextSizing(frame.contentDocument);}
+      try{
+        const previewDoc=frame.contentDocument;
+        applyTypographyToDocument(previewDoc,t);
+        enableDoubleClickTextSizing(previewDoc);
+        // Repaint after the selected web fonts finish loading so the preview
+        // does not briefly show fallback fonts unlike the public page.
+        if(previewDoc.fonts?.ready)previewDoc.fonts.ready.then(()=>{
+          if(frame.contentDocument===previewDoc)previewDoc.documentElement.classList.add('admin-typography-fonts-ready');
+        }).catch(()=>{});
+      }
       catch(error){status('typographyStatus','Preview undangan tidak dapat diperbarui. Pastikan halaman Admin dan undangan berada pada domain yang sama.',true);}
     }
   }
