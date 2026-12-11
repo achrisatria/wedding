@@ -341,20 +341,20 @@
   }
   $('resetColors').onclick=()=>{current.pageColors={};renderColors();status('colorStatus','Warna awal dipulihkan. Klik Simpan warna halaman untuk menerapkan.');};
   const typographyDefaults={
-    nameFont:'Cormorant Garamond',headingFont:'Cormorant Garamond',bodyFont:'Manrope',labelFont:'Manrope',
-    scriptFont:'Italianno',arabicFont:'Amiri',buttonFont:'Manrope',accountFont:'Cormorant Garamond',
+    nameFont:'Playfair Display',headingFont:'Playfair Display',bodyFont:'Manrope',labelFont:'Manrope',
+    scriptFont:'Manrope',arabicFont:'Amiri',buttonFont:'Manrope',accountFont:'Manrope',
     nameSize:46,coverSize:60,sectionSize:62,bodySize:14,smallSize:10,arabicSize:20,buttonSize:10,accountSize:22,formSize:13
   };
-  const sharedFonts=['Cormorant Garamond','Playfair Display','Lora','Libre Baskerville','EB Garamond','Merriweather','Manrope','DM Sans','Montserrat','Poppins','Open Sans','Lato','Roboto'];
+  const sharedFonts=['Playfair Display','Lora','Libre Baskerville','EB Garamond','Merriweather','Manrope','DM Sans','Montserrat','Poppins','Open Sans','Lato','Roboto'];
   const fontChoices={
     nameFont:sharedFonts,headingFont:sharedFonts,bodyFont:sharedFonts,labelFont:sharedFonts,
-    scriptFont:['Italianno','Great Vibes','Allura','Parisienne','Dancing Script'],
+    scriptFont:['Manrope'],
     arabicFont:['Amiri','Noto Naskh Arabic','Scheherazade New','Noto Sans Arabic','Cairo'],
     buttonFont:sharedFonts,accountFont:sharedFonts
   };
   const typographyInputIds=['typeNameFont','typeHeadingFont','typeBodyFont','typeLabelFont','typeScriptFont','typeArabicFont','typeButtonFont','typeAccountFont','typeNameSize','typeCoverSize','typeSectionSize','typeBodySize','typeSmallSize','typeArabicSize','typeButtonSize','typeAccountSize','typeFormSize'];
   const typographyFontQueries={
-    'Cormorant Garamond':'Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500','Playfair Display':'Playfair+Display:wght@400;500;600;700','Lora':'Lora:wght@400;500;600;700','Libre Baskerville':'Libre+Baskerville:wght@400;700','EB Garamond':'EB+Garamond:wght@400;500;600;700','Merriweather':'Merriweather:wght@400;700','Manrope':'Manrope:wght@400;500;600;700','DM Sans':'DM+Sans:wght@400;500;600;700','Montserrat':'Montserrat:wght@400;500;600;700','Poppins':'Poppins:wght@400;500;600;700','Open Sans':'Open+Sans:wght@400;600;700','Lato':'Lato:wght@400;700','Roboto':'Roboto:wght@400;500;700','Italianno':'Italianno','Great Vibes':'Great+Vibes','Allura':'Allura','Parisienne':'Parisienne','Dancing Script':'Dancing+Script:wght@400;500;600;700','Amiri':'Amiri:wght@400;700','Noto Naskh Arabic':'Noto+Naskh+Arabic:wght@400;500;600;700','Scheherazade New':'Scheherazade+New:wght@400;700','Noto Sans Arabic':'Noto+Sans+Arabic:wght@400;500;600;700','Cairo':'Cairo:wght@400;500;600;700'
+    'Playfair Display':'Playfair+Display:wght@400;500;600;700','Lora':'Lora:wght@400;500;600;700','Libre Baskerville':'Libre+Baskerville:wght@400;700','EB Garamond':'EB+Garamond:wght@400;500;600;700','Merriweather':'Merriweather:wght@400;700','Manrope':'Manrope:wght@400;500;600;700','DM Sans':'DM+Sans:wght@400;500;600;700','Montserrat':'Montserrat:wght@400;500;600;700','Poppins':'Poppins:wght@400;500;600;700','Open Sans':'Open+Sans:wght@400;600;700','Lato':'Lato:wght@400;700','Roboto':'Roboto:wght@400;500;700','Amiri':'Amiri:wght@400;700','Noto Naskh Arabic':'Noto+Naskh+Arabic:wght@400;500;600;700','Scheherazade New':'Scheherazade+New:wght@400;700','Noto Sans Arabic':'Noto+Sans+Arabic:wght@400;500;600;700','Cairo':'Cairo:wght@400;500;600;700'
   };
   const fontFieldIds={nameFont:'typeNameFont',headingFont:'typeHeadingFont',bodyFont:'typeBodyFont',labelFont:'typeLabelFont',scriptFont:'typeScriptFont',arabicFont:'typeArabicFont',buttonFont:'typeButtonFont',accountFont:'typeAccountFont'};
   const sizeFieldIds={nameSize:'typeNameSize',coverSize:'typeCoverSize',sectionSize:'typeSectionSize',bodySize:'typeBodySize',smallSize:'typeSmallSize',arabicSize:'typeArabicSize',buttonSize:'typeButtonSize',accountSize:'typeAccountSize',formSize:'typeFormSize'};
