@@ -354,23 +354,11 @@
   };
   const typographyInputIds=['typeNameFont','typeHeadingFont','typeBodyFont','typeLabelFont','typeScriptFont','typeArabicFont','typeButtonFont','typeAccountFont','typeNameSize','typeCoverSize','typeSectionSize','typeBodySize','typeSmallSize','typeArabicSize','typeButtonSize','typeAccountSize','typeFormSize'];
   const typographyFontQueries={
-    'Playfair Display':'Playfair+Display:wght@400;500;600;700','Bodoni Moda':'Bodoni+Moda:wght@400;500;600;700','DM Serif Display':'DM+Serif+Display:ital@0;1','Cormorant Garamond':'Cormorant+Garamond:wght@400;500;600;700','Inter':'Inter:wght@400;500;600;700','Plus Jakarta Sans':'Plus+Jakarta+Sans:wght@400;500;600;700','Lora':'Lora:wght@400;500;600;700','Libre Baskerville':'Libre+Baskerville:wght@400;700','EB Garamond':'EB+Garamond:wght@400;500;600;700','Merriweather':'Merriweather:wght@400;700','Manrope':'Manrope:wght@400;500;600;700','DM Sans':'DM+Sans:wght@400;500;600;700','Montserrat':'Montserrat:wght@400;500;600;700','Poppins':'Poppins:wght@400;500;600;700','Open Sans':'Open+Sans:wght@400;600;700','Lato':'Lato:wght@400;700','Roboto':'Roboto:wght@400;500;700','Amiri':'Amiri:wght@400;700','Noto Naskh Arabic':'Noto+Naskh+Arabic:wght@400;500;600;700','Scheherazade New':'Scheherazade+New:wght@400;700','Noto Sans Arabic':'Noto+Sans+Arabic:wght@400;500;600;700','Cairo':'Cairo:wght@400;500;600;700'
+    'Playfair Display':'Playfair+Display:wght@400;500;600;700','Bodoni Moda':'Bodoni+Moda:wght@400;500;600;700','DM Serif Display':'DM+Serif+Display:ital@0;1','Bodoni Moda':'Bodoni+Moda:wght@400;500;600;700','DM Serif Display':'DM+Serif+Display:ital@0;1','Cormorant Garamond':'Cormorant+Garamond:wght@400;500;600;700','Inter':'Inter:wght@400;500;600;700','Plus Jakarta Sans':'Plus+Jakarta+Sans:wght@400;500;600;700','Plus Jakarta Sans':'Plus+Jakarta+Sans:wght@400;500;600;700','Lora':'Lora:wght@400;500;600;700','Libre Baskerville':'Libre+Baskerville:wght@400;700','EB Garamond':'EB+Garamond:wght@400;500;600;700','Merriweather':'Merriweather:wght@400;700','Manrope':'Manrope:wght@400;500;600;700','DM Sans':'DM+Sans:wght@400;500;600;700','Montserrat':'Montserrat:wght@400;500;600;700','Poppins':'Poppins:wght@400;500;600;700','Open Sans':'Open+Sans:wght@400;600;700','Lato':'Lato:wght@400;700','Roboto':'Roboto:wght@400;500;700','Amiri':'Amiri:wght@400;700','Noto Naskh Arabic':'Noto+Naskh+Arabic:wght@400;500;600;700','Scheherazade New':'Scheherazade+New:wght@400;700','Noto Sans Arabic':'Noto+Sans+Arabic:wght@400;500;600;700','Cairo':'Cairo:wght@400;500;600;700'
   };
   const fontFieldIds={nameFont:'typeNameFont',headingFont:'typeHeadingFont',bodyFont:'typeBodyFont',labelFont:'typeLabelFont',scriptFont:'typeScriptFont',arabicFont:'typeArabicFont',buttonFont:'typeButtonFont',accountFont:'typeAccountFont'};
   const sizeFieldIds={nameSize:'typeNameSize',coverSize:'typeCoverSize',sectionSize:'typeSectionSize',bodySize:'typeBodySize',smallSize:'typeSmallSize',arabicSize:'typeArabicSize',buttonSize:'typeButtonSize',accountSize:'typeAccountSize',formSize:'typeFormSize'};
   const sizeLimits={nameSize:[16,100],coverSize:[20,100],sectionSize:[22,76],bodySize:[11,24],smallSize:[7,22],arabicSize:[12,48],buttonSize:[8,22],accountSize:[10,40],formSize:[10,24]};
-  const typographyPresets={
-    editorial:{nameFont:'Bodoni Moda',headingFont:'Bodoni Moda',bodyFont:'Inter',labelFont:'Montserrat',scriptFont:'Inter',arabicFont:'Amiri',buttonFont:'Montserrat',accountFont:'Inter'},
-    prestige:{nameFont:'DM Serif Display',headingFont:'DM Serif Display',bodyFont:'Plus Jakarta Sans',labelFont:'Plus Jakarta Sans',scriptFont:'Plus Jakarta Sans',arabicFont:'Amiri',buttonFont:'Plus Jakarta Sans',accountFont:'Plus Jakarta Sans'}
-  };
-  const applyTypographyPreset=()=>{
-    const preset=$('typographyPreset').value;
-    if(!typographyPresets[preset])return;
-    Object.entries(typographyPresets[preset]).forEach(([key,value])=>{$(fontFieldIds[key]).value=value;});
-    updateTypographyPreview();
-    status('typographyStatus',preset==='editorial'?'High-End Editorial diterapkan pada preview. Simpan untuk menerapkan ke undangan.':'Modern Prestige diterapkan pada preview. Simpan untuk menerapkan ke undangan.');
-  };
-  $('applyTypographyPreset').onclick=applyTypographyPreset;
   let customTextStyles={};
   let activeTextEdit=null;
   function readTypographyForm(){
@@ -382,14 +370,16 @@
   }
   function buildStableTextSelector(el,doc){
     if(!el||!doc?.body||el===doc.body||el===doc.documentElement)return '';
+    if(el.id)return `#${CSS.escape(el.id)}`;
     const parts=[];let node=el;
     while(node&&node!==doc.body&&node.nodeType===1){
       if(node.id){parts.unshift(`#${CSS.escape(node.id)}`);break;}
       const tag=node.tagName.toLowerCase();
       const classes=[...node.classList].filter(c=>!c.startsWith('admin-')).slice(0,2).map(c=>`.${CSS.escape(c)}`).join('');
-      const siblings=node.parentElement?[...node.parentElement.children].filter(x=>x.tagName===node.tagName):[];
+      const parent=node.parentElement;
+      const siblings=parent?[...parent.children].filter(x=>x.tagName===node.tagName):[];
       const nth=siblings.length>1?`:nth-of-type(${siblings.indexOf(node)+1})`:'';
-      parts.unshift(`${tag}${classes}${nth}`);node=node.parentElement;
+      parts.unshift(`${tag}${classes}${nth}`);node=parent;
     }
     return parts.length?`body > ${parts.join(' > ')}`:'';
   }
@@ -404,13 +394,23 @@
       });}catch(e){}
     });
   }
+  function findEditableTextElement(target){
+    let el=target?.nodeType===Node.TEXT_NODE?target.parentElement:target;
+    const blocked='script,style,svg,input,textarea,select,option,button,body,html,main,section,article,nav,form';
+    while(el&&el.nodeType===1&&!el.matches(blocked)){
+      const hasDirectText=[...el.childNodes].some(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.trim());
+      if(hasDirectText&&el.textContent.trim())return el;
+      el=el.parentElement;
+    }
+    return null;
+  }
   function enableDoubleClickTextSizing(doc){
     if(!doc?.body||doc.body.dataset.adminTextSizing==='on')return;
     doc.body.dataset.adminTextSizing='on';
-    const hint=doc.createElement('style');hint.id='adminTextSizingHint';hint.textContent='body :where(h1,h2,h3,h4,h5,h6,p,span,strong,em,b,i,small,label,a,time,address,blockquote,figcaption,li,button){cursor:zoom-in!important}';doc.head.append(hint);
+    const hint=doc.createElement('style');hint.id='adminTextSizingHint';hint.textContent='body :where(h1,h2,h3,h4,h5,h6,p,span,strong,em,b,i,small,label,a,time,address,blockquote,figcaption,li){cursor: text!important}';doc.head.append(hint);
     doc.addEventListener('dblclick',event=>{
-      const el=event.target.closest('h1,h2,h3,h4,h5,h6,p,span,strong,em,b,i,small,label,a,time,address,blockquote,figcaption,li,button');
-      if(!el||!el.textContent.trim()||el.closest('script,style,svg,input,textarea,select'))return;
+      const el=findEditableTextElement(event.target);
+      if(!el)return;
       event.preventDefault();event.stopPropagation();
       const selector=buildStableTextSelector(el,doc);if(!selector)return;
       activeTextEdit={doc,selector,el};
@@ -419,7 +419,8 @@
       $('textStyleTarget').textContent=`Tulisan: ${el.textContent.trim().slice(0,90)}`;
       $('textStyleFont').value=sharedFonts.includes(saved.font)?saved.font:(sharedFonts.find(f=>font.toLowerCase().includes(f.toLowerCase()))||'Manrope');
       $('textStyleSize').value=saved.size||Math.round(parseFloat(getComputedStyle(el).fontSize)||14);
-      $('textStyleDialog').showModal();
+      const dialog=$('textStyleDialog');
+      if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
     },true);
   }
   function applyIndividualTextStyle(reset=false){
@@ -427,8 +428,10 @@
     const {doc,selector}=activeTextEdit;
     if(reset)delete customTextStyles[selector];
     else customTextStyles[selector]={font:$('textStyleFont').value,size:Number($('textStyleSize').value)};
-    applyCustomTextStyles(doc,readTypographyForm());
-    $('textStyleDialog').close();
+    if(reset){activeTextEdit.el.style.removeProperty('font-size');activeTextEdit.el.style.removeProperty('font-family');}
+    else {activeTextEdit.el.style.setProperty('font-size',`${Number($('textStyleSize').value)}px`,'important');activeTextEdit.el.style.setProperty('font-family',`"${$('textStyleFont').value}"`,'important');}
+    applyTypographyToDocument(doc,readTypographyForm());
+    const dialog=$('textStyleDialog');if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');
     status('typographyStatus',reset?'Format tulisan dikembalikan ke font kategori.':'Font dan ukuran tulisan diterapkan pada preview. Klik Simpan pengaturan font untuk menyimpan.');
     activeTextEdit=null;
   }

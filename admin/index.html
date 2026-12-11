@@ -14,7 +14,7 @@
 <section id="tab-colors" class="panel tab-panel" hidden><div class="section-head"><div><span class="eyebrow">DESIGN SYSTEM</span><h2>Warna setiap halaman</h2><p>Atur warna latar, teks, dan aksen untuk tiap bagian. Nilai awal mengikuti desain ivory-gold sebelumnya.</p></div><button id="resetColors" class="btn btn-light" type="button">Kembalikan warna awal</button></div><div id="colorEditor" class="color-editor"></div><div class="actions"><button id="saveColors" class="btn">Simpan warna halaman</button><span id="colorStatus" class="status"></span></div></section>
 <section id="tab-typography" class="panel tab-panel" hidden>
 <div class="section-head"><div><span class="eyebrow">TYPOGRAPHY SYSTEM</span><h2>Tipografi & jenis font</h2><p>Atur font seluruh nama dan tulisan undangan. Semua teks diratakan ke tengah; susunan foto dan elemen nonteks tetap dipertahankan.</p></div><button id="resetTypography" class="btn btn-light" type="button">Kembalikan default</button></div>
-<div class="typography-presets"><div><strong>Preset font mewah</strong><p>Pilih kombinasi siap pakai. Pilihan hanya mengubah preview sampai kamu menekan Simpan pengaturan font.</p></div><div class="preset-controls"><select id="typographyPreset" aria-label="Preset font mewah"><option value="editorial">2. High-End Editorial — Bodoni Moda + Inter</option><option value="prestige">4. Modern Prestige — DM Serif Display + Plus Jakarta Sans</option></select><button id="applyTypographyPreset" class="btn btn-light" type="button">Terapkan ke preview</button></div></div>
+
 <div class="typography-grid">
   <article class="typography-card"><h3>Jenis font</h3><div class="form-grid">
     <label>Font nama pengantin & nama tamu<select id="typeNameFont"></select><small>Nama lengkap, nama panggilan, orang tua, dan nama tamu.</small></label>
@@ -38,6 +38,7 @@
     <label>Ukuran tombol (px)<input id="typeButtonSize" type="number" min="8" max="20" step="1"></label>
   </div></article>
 </div>
+<p class="muted typography-note">Klik dua kali langsung pada tulisan di undangan di bawah untuk mengubah font dan ukurannya.</p>
 <div class="typography-full-preview"><iframe id="fullTypographyPreviewFrame" title="Undangan langsung — klik dua kali tulisan untuk mengedit font dan ukuran" loading="eager"></iframe></div>
 <dialog id="textStyleDialog" class="text-style-dialog">
   <form method="dialog" id="textStyleForm">
