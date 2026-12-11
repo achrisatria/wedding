@@ -508,13 +508,35 @@
   };
   fullPreviewFrame.src='../?adminTypographyPreview=1';
   const previewViewport=$('typographyPreviewViewport');
+  let previewDevice='desktop';
+  function syncPreviewViewportWidth(){
+    if(!previewViewport||!fullPreviewFrame)return;
+    // Render the actual invitation URL at a real CSS viewport width. The old
+    // phone-shaped frame reduced the iframe's content width and changed all
+    // mobile media-query breakpoints compared with the public page.
+    const isMobile=previewDevice==='mobile';
+    const viewportWidth=isMobile
+      ? Math.max(320,Math.min(430,window.innerWidth<=760?window.innerWidth:390))
+      : Math.max(1024,window.innerWidth);
+    previewViewport.style.width=`${viewportWidth}px`;
+    previewViewport.style.maxWidth='none';
+    previewViewport.style.marginLeft=`calc(50% - ${viewportWidth/2}px)`;
+    previewViewport.style.marginRight='0';
+    previewViewport.classList.toggle('mobile-preview',isMobile);
+    fullPreviewFrame.style.width=`${viewportWidth}px`;
+    fullPreviewFrame.style.maxWidth='none';
+    fullPreviewFrame.style.height=isMobile?'820px':'900px';
+  }
   function setTypographyPreviewDevice(device){
-    const mobile=device==='mobile';previewViewport.classList.toggle('mobile-preview',mobile);
+    previewDevice=device==='mobile'?'mobile':'desktop';
+    const mobile=previewDevice==='mobile';
     $('previewMobile').classList.toggle('active',mobile);$('previewDesktop').classList.toggle('active',!mobile);
     $('previewMobile').setAttribute('aria-pressed',String(mobile));$('previewDesktop').setAttribute('aria-pressed',String(!mobile));
+    syncPreviewViewportWidth();
   }
   $('previewDesktop').onclick=()=>setTypographyPreviewDevice('desktop');
   $('previewMobile').onclick=()=>setTypographyPreviewDevice('mobile');
+  window.addEventListener('resize',()=>{if(previewDevice==='mobile')syncPreviewViewportWidth();});
   setTypographyPreviewDevice('desktop');
   $('resetTypography').onclick=()=>{current.typography={};renderTypography();status('typographyStatus','Pengaturan default dipulihkan. Klik Simpan pengaturan font untuk menerapkan.');};
   $('saveTypography').onclick=()=>{
