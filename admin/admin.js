@@ -372,12 +372,16 @@
   }
   function buildStableTextSelector(el,doc){
     if(!el||!doc?.body||el===doc.body||el===doc.documentElement)return '';
-    // Use a complete structural path with same-tag sibling indexes. This is
-    // more reliable than partial class selectors when identical labels repeat.
+    // Prefer a real ID anchor when available, then add a structural path only
+    // below that anchor. Without an ID, use a complete path from body.
     const parts=[];
     let node=el;
+    let selector='';
     while(node&&node!==doc.body&&node.nodeType===1){
-      if(node.id){parts.unshift(`#${CSS.escape(node.id)}`);break;}
+      if(node.id){
+        selector=`#${CSS.escape(node.id)}${parts.length?' > '+parts.join(' > '):''}`;
+        break;
+      }
       const tag=node.tagName.toLowerCase();
       const parent=node.parentElement;
       if(!parent)return '';
@@ -387,7 +391,7 @@
       parts.unshift(`${tag}:nth-of-type(${index})`);
       node=parent;
     }
-    const selector=parts.length?`body > ${parts.join(' > ')}`:'';
+    if(!selector&&parts.length)selector=`body > ${parts.join(' > ')}`;
     if(!selector)return '';
     try{
       const matches=doc.querySelectorAll(selector);
@@ -409,8 +413,13 @@
   }
   function findEditableTextElement(target){
     let el=target?.nodeType===Node.TEXT_NODE?target.parentElement:target;
-    const blocked='script,style,svg,input,textarea,select,option,button,body,html,main,section,article,nav,form';
+    // Only visitor-submitted messages are excluded. The guestbook heading,
+    // introductory copy, closing text, labels, links and button captions remain editable.
+    const excludedGuestbook='.guestbook-entry, .guestbook-entry *';
+    const blocked='script,style,noscript,svg,path,input,textarea,select,option,body,html,main,section,article,nav,form';
+    if(el?.closest?.(excludedGuestbook))return null;
     while(el&&el.nodeType===1&&!el.matches(blocked)){
+      if(el.closest?.(excludedGuestbook))return null;
       const hasDirectText=[...el.childNodes].some(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.trim());
       if(hasDirectText&&el.textContent.trim())return el;
       el=el.parentElement;
@@ -420,7 +429,7 @@
   function enableDoubleClickTextSizing(doc){
     if(!doc?.body||doc.body.dataset.adminTextSizing==='on')return;
     doc.body.dataset.adminTextSizing='on';
-    const hint=doc.createElement('style');hint.id='adminTextSizingHint';hint.textContent='body :where(h1,h2,h3,h4,h5,h6,p,span,strong,em,b,i,small,label,a,time,address,blockquote,figcaption,li){cursor: text!important}';doc.head.append(hint);
+    const hint=doc.createElement('style');hint.id='adminTextSizingHint';hint.textContent='body :where(h1,h2,h3,h4,h5,h6,p,span,strong,em,b,i,small,label,a,time,address,blockquote,figcaption,li,button,summary,legend,th,td){cursor: text!important} .guestbook-entry, .guestbook-entry *{cursor: default!important}';doc.head.append(hint);
     doc.addEventListener('dblclick',event=>{
       const el=findEditableTextElement(event.target);
       if(!el)return;
