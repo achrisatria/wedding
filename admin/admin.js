@@ -346,15 +346,17 @@
     nameSize:46,coverSize:60,sectionSize:62,bodySize:14,smallSize:10,arabicSize:20,buttonSize:10,accountSize:22,formSize:13
   };
   const sharedFonts=['Playfair Display','Bodoni Moda','DM Serif Display','Cormorant Garamond','Lora','Libre Baskerville','EB Garamond','Merriweather','Manrope','Plus Jakarta Sans','Inter','DM Sans','Montserrat','Poppins','Open Sans','Lato','Roboto'];
+  const arabicFonts=['Amiri','Noto Naskh Arabic','Scheherazade New','Noto Sans Arabic','Cairo'];
+  const individualFonts=[...sharedFonts,...arabicFonts];
   const fontChoices={
     nameFont:sharedFonts,headingFont:sharedFonts,bodyFont:sharedFonts,labelFont:sharedFonts,
     scriptFont:['Manrope'],
-    arabicFont:['Amiri','Noto Naskh Arabic','Scheherazade New','Noto Sans Arabic','Cairo'],
+    arabicFont:arabicFonts,
     buttonFont:sharedFonts,accountFont:sharedFonts
   };
   const typographyInputIds=['typeNameFont','typeHeadingFont','typeBodyFont','typeLabelFont','typeScriptFont','typeArabicFont','typeButtonFont','typeAccountFont','typeNameSize','typeCoverSize','typeSectionSize','typeBodySize','typeSmallSize','typeArabicSize','typeButtonSize','typeAccountSize','typeFormSize'];
   const typographyFontQueries={
-    'Playfair Display':'Playfair+Display:wght@400;500;600;700','Bodoni Moda':'Bodoni+Moda:wght@400;500;600;700','DM Serif Display':'DM+Serif+Display:ital@0;1','Bodoni Moda':'Bodoni+Moda:wght@400;500;600;700','DM Serif Display':'DM+Serif+Display:ital@0;1','Cormorant Garamond':'Cormorant+Garamond:wght@400;500;600;700','Inter':'Inter:wght@400;500;600;700','Plus Jakarta Sans':'Plus+Jakarta+Sans:wght@400;500;600;700','Plus Jakarta Sans':'Plus+Jakarta+Sans:wght@400;500;600;700','Lora':'Lora:wght@400;500;600;700','Libre Baskerville':'Libre+Baskerville:wght@400;700','EB Garamond':'EB+Garamond:wght@400;500;600;700','Merriweather':'Merriweather:wght@400;700','Manrope':'Manrope:wght@400;500;600;700','DM Sans':'DM+Sans:wght@400;500;600;700','Montserrat':'Montserrat:wght@400;500;600;700','Poppins':'Poppins:wght@400;500;600;700','Open Sans':'Open+Sans:wght@400;600;700','Lato':'Lato:wght@400;700','Roboto':'Roboto:wght@400;500;700','Amiri':'Amiri:wght@400;700','Noto Naskh Arabic':'Noto+Naskh+Arabic:wght@400;500;600;700','Scheherazade New':'Scheherazade+New:wght@400;700','Noto Sans Arabic':'Noto+Sans+Arabic:wght@400;500;600;700','Cairo':'Cairo:wght@400;500;600;700'
+    'Playfair Display':'Playfair+Display:wght@400;500;600;700','Bodoni Moda':'Bodoni+Moda:wght@400;500;600;700','DM Serif Display':'DM+Serif+Display:ital@0;1','Cormorant Garamond':'Cormorant+Garamond:wght@400;500;600;700','Inter':'Inter:wght@400;500;600;700','Plus Jakarta Sans':'Plus+Jakarta+Sans:wght@400;500;600;700','Lora':'Lora:wght@400;500;600;700','Libre Baskerville':'Libre+Baskerville:wght@400;700','EB Garamond':'EB+Garamond:wght@400;500;600;700','Merriweather':'Merriweather:wght@400;700','Manrope':'Manrope:wght@400;500;600;700','DM Sans':'DM+Sans:wght@400;500;600;700','Montserrat':'Montserrat:wght@400;500;600;700','Poppins':'Poppins:wght@400;500;600;700','Open Sans':'Open+Sans:wght@400;600;700','Lato':'Lato:wght@400;700','Roboto':'Roboto:wght@400;500;700','Amiri':'Amiri:wght@400;700','Noto Naskh Arabic':'Noto+Naskh+Arabic:wght@400;500;600;700','Scheherazade New':'Scheherazade+New:wght@400;700','Noto Sans Arabic':'Noto+Sans+Arabic:wght@400;500;600;700','Cairo':'Cairo:wght@400;500;600;700'
   };
   const fontFieldIds={nameFont:'typeNameFont',headingFont:'typeHeadingFont',bodyFont:'typeBodyFont',labelFont:'typeLabelFont',scriptFont:'typeScriptFont',arabicFont:'typeArabicFont',buttonFont:'typeButtonFont',accountFont:'typeAccountFont'};
   const sizeFieldIds={nameSize:'typeNameSize',coverSize:'typeCoverSize',sectionSize:'typeSectionSize',bodySize:'typeBodySize',smallSize:'typeSmallSize',arabicSize:'typeArabicSize',buttonSize:'typeButtonSize',accountSize:'typeAccountSize',formSize:'typeFormSize'};
@@ -390,7 +392,7 @@
       if(typeof selector!=='string'||selector.length>500||!style||typeof style!=='object')return;
       try{doc.querySelectorAll(selector).forEach(el=>{
         const n=Number(style.size);if(Number.isFinite(n)&&n>=8&&n<=120)el.style.setProperty('font-size',`${n}px`,'important');
-        if(typeof style.font==='string'&&sharedFonts.includes(style.font))el.style.setProperty('font-family',`"${style.font}"`,'important');
+        if(typeof style.font==='string'&&individualFonts.includes(style.font))el.style.setProperty('font-family',`"${style.font}"`,'important');
         if(['left','center','right'].includes(style.align))el.style.setProperty('text-align',style.align,'important');
       });}catch(e){}
     });
@@ -418,7 +420,8 @@
       const saved=customTextStyles[selector]||{};
       const font=getComputedStyle(el).fontFamily.replace(/["']/g,'').split(',')[0].trim();
       $('textStyleTarget').textContent=`Tulisan: ${el.textContent.trim().slice(0,90)}`;
-      $('textStyleFont').value=sharedFonts.includes(saved.font)?saved.font:(sharedFonts.find(f=>font.toLowerCase().includes(f.toLowerCase()))||'Manrope');
+      const availableFont=individualFonts.find(f=>font.toLowerCase().includes(f.toLowerCase()));
+      $('textStyleFont').value=individualFonts.includes(saved.font)?saved.font:(availableFont||'Manrope');
       $('textStyleSize').value=saved.size||Math.round(parseFloat(getComputedStyle(el).fontSize)||14);
       $('textStyleAlign').value=['left','center','right'].includes(saved.align)?saved.align:getComputedStyle(el).textAlign;
       const dialog=$('textStyleDialog');
@@ -443,7 +446,7 @@
     applyIndividualTextStyle(false);
   };
   $('resetTextStyle').onclick=()=>applyIndividualTextStyle(true);
-  const individualFontOptions=[...new Set(sharedFonts)];
+  const individualFontOptions=[...new Set(individualFonts)];
   $('textStyleFont').innerHTML=individualFontOptions.map(name=>`<option value="${esc(name)}">${esc(name)}</option>`).join('');
   function typographyFontUrl(t){
     const customFamilies=Object.values(t.customTextStyles||{}).map(item=>item?.font).filter(Boolean);
