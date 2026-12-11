@@ -41,6 +41,13 @@
   Object.entries(allowedFonts).forEach(([key,choices])=>{if(choices.includes(savedTypography[key]))typography[key]=savedTypography[key];});
   const sizeLimits={nameSize:[16,100],coverSize:[20,100],sectionSize:[22,76],bodySize:[11,24],smallSize:[7,22],arabicSize:[12,48],buttonSize:[8,22],accountSize:[10,40],formSize:[10,24]};
   Object.entries(sizeLimits).forEach(([key,[min,max]])=>{const value=Number(savedTypography[key]);if(Number.isFinite(value))typography[key]=Math.max(min,Math.min(max,value));});
+  // Per-element font sizes saved from the Admin full-page preview.
+  const customTextSizes=savedTypography.customTextSizes&&typeof savedTypography.customTextSizes==='object'?savedTypography.customTextSizes:{};
+  Object.entries(customTextSizes).forEach(([selector,size])=>{
+    if(typeof selector!=='string'||selector.length>500)return;
+    const value=Number(size);if(!Number.isFinite(value)||value<8||value>120)return;
+    try{document.querySelectorAll(selector).forEach(element=>element.style.setProperty('font-size',`${value}px`,'important'));}catch(error){}
+  });
   const rootStyle=document.documentElement.style;
   Object.entries({name:'nameFont',heading:'headingFont',body:'bodyFont',label:'labelFont',script:'scriptFont',arabic:'arabicFont',button:'buttonFont',account:'accountFont'}).forEach(([css,key])=>rootStyle.setProperty(`--font-${css}-family`,`"${typography[key]}"`));
   rootStyle.setProperty('--me-serif','var(--font-heading-family)');rootStyle.setProperty('--me-sans','var(--font-body-family)');rootStyle.setProperty('--serif','var(--font-heading-family)');rootStyle.setProperty('--sans','var(--font-body-family)');rootStyle.setProperty('--script','var(--font-script-family)');
