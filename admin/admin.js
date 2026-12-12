@@ -709,11 +709,12 @@
       button.disabled=false;
     }
   };
-  async function copyGuestLink(value,button){
+  async function copyGuestLink(value,button,name){
     try{
-      if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);}
+      const message=`Assalamualaikum Warahmatullahi Wabarakatuh\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang *${name}* untuk menghadiri acara kami.\n\nBerikut link undangan kami, untuk info lengkap dari acara bisa kunjungi:\n\n${value}\n\nMerupakan suatu kebahagiaan bagi kami apabila *${name}* berkenan untuk hadir dan memberikan doa restu.\n\nMohon maaf perihal undangan hanya dibagikan melalui pesan ini.\n\nTerima kasih banyak atas perhatiannya.\n\nWassalamualaikum Warahmatullahi Wabarakatuh`;
+      if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(message);}
       else{
-        const field=document.createElement('textarea');field.value=value;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.append(field);field.select();
+        const field=document.createElement('textarea');field.value=message;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.append(field);field.select();
         const copied=document.execCommand('copy');field.remove();if(!copied)throw new Error('Browser tidak mengizinkan penyalinan otomatis.');
       }
       const previous=button.textContent;button.textContent='Tersalin ✓';button.disabled=true;
@@ -732,7 +733,7 @@
       const button=document.createElement('button');button.type='button';button.className='btn btn-light guest-copy-btn';button.textContent='Salin tautan';
       button.setAttribute('aria-label','Salin tautan undangan untuk '+name);
       button.style.cssText='display:inline-flex!important;visibility:visible!important;opacity:1!important;position:relative!important;flex:0 0 auto;align-items:center;justify-content:center;min-height:42px;padding:12px 18px;border:0;border-radius:10px;background:#41483b;color:#fff;font-weight:700;cursor:pointer;white-space:nowrap;';
-      button.addEventListener('click',()=>copyGuestLink(url.href,button));
+      button.addEventListener('click',()=>copyGuestLink(url.href,button,name));
       row.append(a,button);container.append(row);
     });
   };
