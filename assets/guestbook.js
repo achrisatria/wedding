@@ -57,6 +57,24 @@
       article.append(name, message);
       list.appendChild(article);
     });
+
+    // Batasi area yang terlihat setinggi tepat lima kartu pertama.
+    // Entri berikutnya tetap berada di DOM dan dapat dibaca dengan scroll.
+    list.style.maxHeight = '';
+    list.style.overflowY = '';
+    requestAnimationFrame(() => {
+      const entries = Array.from(list.querySelectorAll('.guestbook-entry'));
+      if (entries.length <= 5) return;
+      const firstFive = entries.slice(0, 5);
+      const listStyle = window.getComputedStyle(list);
+      const gap = parseFloat(listStyle.rowGap || listStyle.gap) || 0;
+      const visibleHeight = firstFive.reduce((total, entry) => total + entry.getBoundingClientRect().height, 0) + gap * 4;
+      list.style.maxHeight = `${Math.ceil(visibleHeight)}px`;
+      list.style.overflowY = 'auto';
+      list.style.overscrollBehavior = 'contain';
+      list.setAttribute('tabindex', '0');
+      list.setAttribute('aria-label', 'Daftar ucapan dan doa. Gulir untuk melihat ucapan lainnya.');
+    });
   }
 
   let guestbookRequest = null;
@@ -73,7 +91,7 @@
           .eq('invitation_id', cfg.invitationId)
           .eq('is_approved', true)
           .order('created_at', { ascending: false })
-          .limit(Math.max(1, Math.min(100, Number(cfg.guestbookLimit) || 20)));
+          .limit(Math.max(6, Math.min(100, Number(cfg.guestbookLimit) || 100)));
 
         if (error) throw error;
         renderEntries(Array.isArray(data) ? data : []);

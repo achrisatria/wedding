@@ -150,7 +150,11 @@ a{color:inherit}
 .rsvp-submit:hover{background:#435246}.rsvp-submit:disabled{opacity:.6;cursor:wait}
 .rsvp-status{min-height:20px;margin:12px 0 0;color:#59634c;font:12px/1.6 var(--sans)}
 .guestbook-intro{margin:0;color:#777365;font:14px/1.7 var(--sans);text-align:center}
-.guestbook-list{display:grid;gap:11px;margin-top:19px}
+.guestbook-list{display:grid;gap:11px;margin-top:19px;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b49a6e #f1ece2}
+.guestbook-list:focus{outline:2px solid rgba(180,154,110,.45);outline-offset:3px}
+.guestbook-list::-webkit-scrollbar{width:6px}
+.guestbook-list::-webkit-scrollbar-track{background:#f1ece2;border-radius:8px}
+.guestbook-list::-webkit-scrollbar-thumb{background:#b49a6e;border-radius:8px}
 .guestbook-entry{padding:15px 16px;border:1px solid #e7dfd1;border-left:2px solid #b49a6e;background:#f9f6ef}
 .guestbook-entry strong{display:block;color:#454638;font:700 11px var(--sans)}
 .guestbook-entry p{margin:6px 0 0;color:#777365;font:15px/1.65 var(--serif);white-space:pre-wrap;overflow-wrap:anywhere}
